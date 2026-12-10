@@ -1,9 +1,12 @@
 ---
 import Base from "@layouts/Base.astro";
 import Button from "@components/ui/Button.astro";
+import { site } from "@config";
+
+const pages = site.nav.slice(0, 4);
 ---
 
-<Base title="Page not found" description="This page does not exist.">
+<Base title="Page not found" description="This page does not exist." noindex>
   <section class="relative overflow-hidden bg-noise">
     <div class="bg-grid absolute inset-0" aria-hidden="true"></div>
     <div
@@ -16,18 +19,51 @@ import Button from "@components/ui/Button.astro";
         >
       </p>
       <h1
-        class="font-display mt-6 animate-rise text-6xl font-semibold text-paper sm:text-7xl"
+        class="font-display mt-6 animate-rise text-5xl font-semibold text-balance text-paper sm:text-6xl"
         style="animation-delay: 120ms"
       >
-        4<span class="text-vermillion">0</span>4
+        Lost in the <span class="text-vermillion">void</span>
       </h1>
       <p class="mt-4 max-w-md animate-rise text-mist" style="animation-delay: 200ms">
-        The page you were looking for is not here. Head back to the hub — every link lives on the
-        homepage.
+        The page you're looking for doesn't exist or may have been moved.
       </p>
-      <div class="mt-8 animate-rise" style="animation-delay: 280ms">
-        <Button href="/" variant="primary" size="lg">Back to home</Button>
+
+      <div
+        class="mt-8 flex animate-rise flex-wrap items-center justify-center gap-3"
+        style="animation-delay: 280ms"
+      >
+        <Button href="/" variant="primary" size="lg">Return home</Button>
+        <a
+          href="/"
+          id="go-back"
+          class="text-sm font-semibold text-mist transition-colors hover:text-paper"
+        >
+          Go back
+        </a>
       </div>
+
+      <nav
+        class="mt-10 flex animate-rise flex-wrap items-center justify-center gap-x-5 gap-y-2"
+        style="animation-delay: 360ms"
+        aria-label="Available pages"
+      >
+        <span class="eyebrow">Explore</span>
+        {
+          pages.map((item) => (
+            <a href={item.href} class="text-sm text-faint transition-colors hover:text-vermillion">
+              {item.label}
+            </a>
+          ))
+        }
+      </nav>
     </div>
   </section>
 </Base>
+
+<script>
+  document.getElementById("go-back")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (history.length > 1) history.back();
+    else location.assign("/");
+  });
+</script>
