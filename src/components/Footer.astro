@@ -1,70 +1,38 @@
 ---
-import { site, profile } from "@config";
-import { socialLinks } from "@config";
-import PlatformIcon from "@components/icons/PlatformIcon.astro";
+import { site } from "@config";
 
 const year = new Date().getFullYear();
 ---
 
 <footer class="border-t border-line-soft bg-coal/60">
-  <div class="shell py-12 md:py-16">
-    <div class="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr]">
-      <div>
-        <a href="/" class="flex items-center gap-3" aria-label={`${site.name} — home`}>
-          <span
-            class="flex h-8 w-8 items-center justify-center rounded-md bg-vermillion font-display text-xs font-semibold text-paper"
-            aria-hidden="true"
-          >
-            {site.monogram}
-          </span>
-          <span class="font-display text-sm font-semibold tracking-[0.18em]">{site.name}</span>
-        </a>
-        <p class="mt-4 max-w-xs text-sm leading-relaxed text-mist">{profile.intro}</p>
-        <p class="mt-4 font-display text-xs text-faint">{site.footerTagline}</p>
-      </div>
+  <div
+    class="shell flex flex-col gap-3 py-6 sm:flex-row sm:items-center sm:justify-between md:py-7"
+  >
+    <a href="/" class="flex items-center" aria-label={`${site.name} — home`}>
+      <picture>
+        <source type="image/webp" srcset="/brand/logo-twenty1.webp" />
+        <img
+          src="/brand/logo-twenty1.png"
+          alt=""
+          width="225"
+          height="96"
+          loading="lazy"
+          decoding="async"
+          class="h-5 w-auto"
+        />
+      </picture>
+    </a>
 
-      <nav aria-label="Footer">
-        <h2 class="eyebrow">Navigate</h2>
-        <ul class="mt-4 space-y-2.5">
-          {
-            site.nav.map((item) => (
-              <li>
-                <a href={item.href} class="text-sm text-mist transition-colors hover:text-paper">
-                  {item.label}
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </nav>
+    <nav aria-label="Footer" class="flex flex-wrap items-center gap-x-4 gap-y-1">
+      {
+        site.nav.map((item) => (
+          <a href={item.href} class="text-xs text-faint transition-colors hover:text-paper">
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
 
-      <div>
-        <h2 class="eyebrow">Elsewhere</h2>
-        <ul class="mt-4 flex flex-wrap gap-2">
-          {
-            socialLinks.map((link) => (
-              <li>
-                <a
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="flex h-10 w-10 items-center justify-center rounded-md border border-line-soft text-mist transition-all duration-300 hover:-translate-y-0.5 hover:border-vermillion/60 hover:text-paper"
-                  aria-label={`${link.label} — opens in a new tab`}
-                >
-                  <PlatformIcon platform={link.platform} class="h-4 w-4" />
-                </a>
-              </li>
-            ))
-          }
-        </ul>
-      </div>
-    </div>
-
-    <div
-      class="mt-12 flex flex-col gap-3 border-t border-line-soft pt-6 text-xs text-faint sm:flex-row sm:items-center sm:justify-between"
-    >
-      <p>© {year} {site.copyright}</p>
-      <p lang="ja" class="font-display tracking-[0.3em]" aria-hidden="true">{site.jpAccent}</p>
-    </div>
+    <p class="text-xs text-faint">© {year} {site.copyright}</p>
   </div>
 </footer>

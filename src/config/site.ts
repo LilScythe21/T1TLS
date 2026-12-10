@@ -22,7 +22,6 @@ export const site = {
     { label: "Projects", href: "/projects" },
     { label: "Contact", href: "/contact" },
   ],
-  footerTagline: "All links in one place. さいごまで遊べ。",
   copyright: "T1TLS. All rights reserved.",
   /**
    * Homepage section visibility. Set a flag to `false` to remove that section
