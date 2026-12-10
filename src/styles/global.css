@@ -381,25 +381,6 @@
     color: var(--color-paper);
   }
 
-  .offline-pill {
-    position: fixed;
-    bottom: 1rem;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 90;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    max-width: calc(100vw - 2rem);
-    border-radius: var(--radius-pill);
-    border: 1px solid var(--color-line-soft);
-    background-color: var(--color-raised);
-    padding: 0.375rem 0.875rem;
-    font-size: 0.75rem;
-    color: var(--color-mist);
-    box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.7);
-  }
-
   .pwa-toast {
     position: fixed;
     bottom: 1rem;
@@ -928,11 +909,6 @@
   }
 
   @media (max-width: 480px) {
-    .offline-pill {
-      bottom: auto;
-      top: 4.5rem;
-    }
-
     .pwa-toast {
       left: 1rem;
       right: 1rem;

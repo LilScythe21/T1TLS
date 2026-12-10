@@ -139,7 +139,7 @@ Every published update and collection gets its own 1200×630 PNG preview,
 generated at build time from the actual content into `dist/og/`. Pages without
 one fall back to the default `public/og.png` card.
 
-### Content Studio (superseded by the Control Center)
+### Content Studio
 
 ```bash
 npm run studio
@@ -154,34 +154,6 @@ The studio binds to `127.0.0.1` only and is protected by a random session token
 printed in the terminal (stored in `.studio/`, git-ignored). It never runs on
 and is never reachable from the public website; credentials live only on your
 machine.
-
-### Control Center
-
-The same command now opens the full **T1TLS Control Center** — a 20-feature
-administration platform organized in five groups:
-
-1. **Dashboard** — customizable widget dashboard, system health monitor,
-   admin notification center.
-2. **Content** — updates & collections with a real publishing workflow
-   (draft → review → approved → published → archived), bulk actions, version
-   history with diff/restore, page & section flags, media library with usage
-   tracking and WebP conversion, translation inventory.
-3. **Security** — owner/viewer RBAC, session manager, login security monitor,
-   emergency lockdown.
-4. **Operations** — maintenance mode (with honest static-hosting limits),
-   feature flags, link integrity scanner, scheduled tasks.
-5. **Advanced** — data-store inspector, release history (git-based, no
-   fabricated deploy status), verified backup/restore, audit log with export.
-
-All state lives in `.studio/` (git-ignored): `audit.jsonl`, `notifications.json`,
-`security.jsonl`, `preferences.json`, `tasks.json`, backups under
-`.studio/backups/`, content snapshots under `.studio/history/`.
-
-Known limits, stated honestly: scheduled tasks run only while the studio is
-open; production maintenance enforcement is blocked by static hosting (a
-ready-made `maintenance.html` is exported instead); there is no SQL database,
-so the data panel inspects the file-based store; deployment status is never
-faked — push via the Releases panel and verify in Cloudflare.
 
 ## Structure
 

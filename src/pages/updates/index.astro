@@ -7,7 +7,7 @@ import UpdateCard from "@components/updates/UpdateCard.astro";
 const now = new Date();
 const all = await getCollection("updates");
 const published = all
-  .filter((u) => !u.data.draft && u.data.status === "published" && u.data.pubDate <= now)
+  .filter((u) => !u.data.draft && u.data.pubDate <= now)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const categories = [...new Set(published.map((u) => u.data.category).filter(Boolean))];
