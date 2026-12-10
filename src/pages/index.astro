@@ -1,0 +1,195 @@
+---
+import Base from "@layouts/Base.astro";
+import { site, profile, socialLinks, highlights, setup } from "@config";
+import ProfileHero from "@components/home/ProfileHero.astro";
+import SectionHeading from "@components/ui/SectionHeading.astro";
+import SocialLinkCard from "@components/links/SocialLinkCard.astro";
+import HighlightCard from "@components/portfolio/HighlightCard.astro";
+import SetupGroup from "@components/setup/SetupGroup.astro";
+import Button from "@components/ui/Button.astro";
+import PlatformIcon from "@components/icons/PlatformIcon.astro";
+import UiIcon from "@components/icons/UiIcon.astro";
+
+const s = site.sections;
+const featured = [...socialLinks]
+  .sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false))
+  .slice(0, 8);
+const previewHighlights = highlights.slice(0, 3);
+const previewSetup = setup.slice(0, 3);
+---
+
+<Base>
+  <ProfileHero />
+
+  {
+    s.links && (
+      <section
+        id="links"
+        class="scroll-mt-24 border-t border-line-soft"
+        aria-labelledby="links-heading"
+      >
+        <div class="shell py-16 md:py-24">
+          <div id="links-heading">
+            <SectionHeading
+              index="壱"
+              title="Find me everywhere"
+              jp="リンク"
+              lead="One list, kept current. Every official account lives here — if it is not on this page, it is not mine."
+            />
+          </div>
+          <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {featured.map((link) => (
+              <SocialLinkCard link={link} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    s.highlights && (
+      <section class="border-t border-line-soft bg-coal/40" aria-labelledby="highlights-heading">
+        <div class="shell py-16 md:py-24">
+          <div id="highlights-heading">
+            <SectionHeading
+              index="弐"
+              title="Portfolio highlights"
+              jp="実績"
+              lead="Selected results, milestones and content moments."
+              link={{ label: "View full portfolio", href: "/portfolio" }}
+            />
+          </div>
+          <div class="grid gap-4 md:grid-cols-3">
+            {previewHighlights.map((item) => (
+              <HighlightCard item={item} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    s.setup && (
+      <section class="border-t border-line-soft" aria-labelledby="setup-heading">
+        <div class="shell py-16 md:py-24">
+          <div id="setup-heading">
+            <SectionHeading
+              index="参"
+              title="The setup"
+              jp="環境"
+              lead="A compact look at what powers the stream."
+              link={{ label: "Full setup details", href: "/setup" }}
+            />
+          </div>
+          <div class="grid gap-4 md:grid-cols-3">
+            {previewSetup.map((category) => (
+              <SetupGroup category={category} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    s.about && (
+      <section class="border-t border-line-soft bg-coal/40" aria-labelledby="about-heading">
+        <div class="shell py-16 md:py-24">
+          <div id="about-heading">
+            <SectionHeading index="肆" title="About" jp="自己紹介" />
+          </div>
+          <div class="grid gap-10 md:grid-cols-[auto_1fr]">
+            <span
+              class="vertical-jp hidden self-start text-xs text-faint md:block"
+              aria-hidden="true"
+            >
+              {site.jpAccent}
+            </span>
+            <div class="max-w-3xl space-y-5 text-mist md:text-lg" data-reveal>
+              {profile.about.map((paragraph) => (
+                <p>{paragraph}</p>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    s.community && (
+      <section class="border-t border-line-soft" aria-labelledby="community-heading">
+        <div class="shell py-16 md:py-24">
+          <div id="community-heading">
+            <SectionHeading index="伍" title="Community" jp="コミュニティ" />
+          </div>
+          <div class="card relative overflow-hidden p-8 md:p-12" data-reveal>
+            <div
+              class="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-vermillion/[0.07]"
+              aria-hidden="true"
+            />
+            <div class="relative flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+              <div class="max-w-2xl">
+                <div class="flex items-center gap-3">
+                  <span class="flex h-11 w-11 items-center justify-center rounded-md border border-line-soft bg-raised text-vermillion">
+                    <PlatformIcon platform="discord" class="h-5 w-5" />
+                  </span>
+                  <h3 class="font-display text-2xl font-semibold text-paper">
+                    {profile.community.title}
+                  </h3>
+                </div>
+                <p class="mt-4 leading-relaxed text-mist">{profile.community.description}</p>
+              </div>
+              <Button href={profile.community.url} variant="primary" size="lg" class="shrink-0">
+                {profile.community.ctaLabel}
+              </Button>
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    s.contact && (
+      <section class="border-t border-line-soft bg-coal/40" aria-labelledby="contact-heading">
+        <div class="shell py-16 md:py-24">
+          <div id="contact-heading">
+            <SectionHeading
+              index="陸"
+              title="Get in touch"
+              jp="連絡"
+              lead="Business enquiries, collabs and tournament invites."
+              link={{ label: "Contact page", href: "/contact" }}
+            />
+          </div>
+          <div data-reveal>
+            <a
+              href={`mailto:${profile.contact.email}`}
+              class="card card-hover group flex flex-col gap-4 p-8 sm:flex-row sm:items-center sm:justify-between md:p-10"
+            >
+              <div class="flex items-center gap-4">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center rounded-md border border-line-soft bg-raised text-vermillion">
+                  <UiIcon name="mail" class="h-5 w-5" />
+                </span>
+                <div>
+                  <p class="text-sm text-faint">Email</p>
+                  <p class="text-lg font-semibold break-all text-paper">{profile.contact.email}</p>
+                </div>
+              </div>
+              <span class="inline-flex items-center gap-2 text-sm font-semibold text-mist transition-colors group-hover:text-vermillion">
+                Write an email
+                <UiIcon
+                  name="arrow-right"
+                  class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+                />
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>

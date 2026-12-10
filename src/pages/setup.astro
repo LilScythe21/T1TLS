@@ -1,0 +1,29 @@
+---
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/ui/PageHeader.astro";
+import SetupGroup from "@components/setup/SetupGroup.astro";
+import { setup, setupFootnote } from "@config";
+---
+
+<Base
+  title="Setup"
+  description="The T1TLS gaming and streaming setup — PC, peripherals, display, audio and studio gear."
+>
+  <PageHeader
+    eyebrow="環境"
+    title="The Setup"
+    lead="Everything that powers the games and the stream, grouped in one place."
+  />
+
+  <section class="shell py-14 md:py-20" aria-labelledby="setup-details-heading">
+    <h2 id="setup-details-heading" class="sr-only">Gear groups</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {setup.map((category) => <SetupGroup category={category} />)}
+    </div>
+
+    <p class="mt-8 flex items-start gap-3 text-sm text-faint" data-reveal>
+      <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-vermillion" aria-hidden="true"></span>
+      {setupFootnote}
+    </p>
+  </section>
+</Base>

@@ -1,0 +1,36 @@
+---
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/ui/PageHeader.astro";
+import HighlightCard from "@components/portfolio/HighlightCard.astro";
+import { highlights } from "@config";
+---
+
+<Base
+  title="Portfolio"
+  description="Portfolio of T1TLS — competitive results, content series, milestones and selected highlights from the stream."
+>
+  <PageHeader
+    eyebrow="実績"
+    title="Portfolio"
+    lead="Competitive identity, featured content and personal milestones. Entries below are structured placeholders ready for real results."
+  />
+
+  <section class="shell py-14 md:py-20" aria-labelledby="highlights-heading">
+    <h2 id="highlights-heading" class="sr-only">Highlights</h2>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {highlights.map((item) => <HighlightCard item={item} />)}
+    </div>
+
+    <div class="card mt-10 flex items-start gap-4 border-dashed p-6 text-sm text-faint" data-reveal>
+      <span class="mt-0.5 h-2 w-2 shrink-0 rounded-full bg-vermillion" aria-hidden="true"></span>
+      <p>
+        Placeholder notice — every card is editable in
+        <code class="rounded bg-raised px-1.5 py-0.5 text-xs text-mist"
+          >src/config/portfolio.ts</code
+        >. Add <code class="rounded bg-raised px-1.5 py-0.5 text-xs text-mist">url</code> to make a card
+        link out, or <code class="rounded bg-raised px-1.5 py-0.5 text-xs text-mist">image</code> to replace
+        the pattern header with a real visual.
+      </p>
+    </div>
+  </section>
+</Base>

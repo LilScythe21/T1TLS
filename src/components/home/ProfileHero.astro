@@ -1,0 +1,95 @@
+---
+import { site, profile } from "@config";
+import Avatar from "@components/ui/Avatar.astro";
+import Button from "@components/ui/Button.astro";
+import StatusPill from "@components/ui/StatusPill.astro";
+import PlatformIcon from "@components/icons/PlatformIcon.astro";
+import UiIcon from "@components/icons/UiIcon.astro";
+---
+
+<section class="relative overflow-hidden bg-noise" aria-labelledby="profile-heading">
+  <div class="bg-grid absolute inset-0" aria-hidden="true"></div>
+  <div
+    class="absolute -top-32 -right-24 h-96 w-96 rounded-full border border-vermillion/15"
+    aria-hidden="true"
+  >
+  </div>
+  <div
+    class="absolute -top-20 -right-12 h-64 w-64 rounded-full bg-vermillion/[0.06]"
+    aria-hidden="true"
+  >
+  </div>
+
+  <div class="shell relative">
+    <div
+      class="grid items-center gap-12 py-16 sm:py-20 md:min-h-[32rem] md:grid-cols-[1.25fr_auto] md:py-24"
+    >
+      <div>
+        <p class="eyebrow animate-rise" style="animation-delay: 40ms">
+          Link Hub <span class="mx-2 text-line" aria-hidden="true">/</span>
+          <span class="font-display tracking-[0.3em]" aria-hidden="true">リンク集</span>
+        </p>
+
+        <h1
+          id="profile-heading"
+          class="font-display mt-6 animate-rise text-5xl leading-[1.05] font-semibold text-balance text-paper sm:text-6xl md:text-7xl"
+          style="animation-delay: 120ms"
+        >
+          {profile.name}
+          <span class="text-vermillion" aria-hidden="true">.</span>
+        </h1>
+
+        <p class="mt-4 animate-rise text-lg text-mist md:text-xl" style="animation-delay: 200ms">
+          {profile.handle}
+          <span class="mx-2 text-line" aria-hidden="true">·</span>
+          {profile.tagline}
+        </p>
+
+        {
+          profile.status.show && (
+            <div class="mt-6 animate-rise" style="animation-delay: 260ms">
+              <StatusPill online={profile.status.online} label={profile.status.label} />
+            </div>
+          )
+        }
+
+        <p
+          class="mt-6 max-w-xl animate-rise leading-relaxed text-mist"
+          style="animation-delay: 320ms"
+        >
+          {profile.intro}
+        </p>
+
+        <div
+          class="mt-6 flex animate-rise items-center gap-2 text-sm text-faint"
+          style="animation-delay: 380ms"
+        >
+          <UiIcon name="pin" class="h-4 w-4 text-vermillion" />
+          <span>{profile.location}</span>
+        </div>
+
+        <div
+          class="mt-9 flex animate-rise flex-wrap items-center gap-3"
+          style="animation-delay: 440ms"
+        >
+          <Button href={profile.ctas.primary.href} variant="primary" size="lg">
+            <PlatformIcon platform="twitch" class="h-4 w-4" />
+            {profile.ctas.primary.label}
+          </Button>
+          <Button href={profile.ctas.secondary.href} variant="outline" size="lg">
+            {profile.ctas.secondary.label}
+          </Button>
+        </div>
+      </div>
+
+      <div class="hidden animate-rise md:block" style="animation-delay: 300ms">
+        <div class="flex items-end gap-6">
+          <span class="vertical-jp text-sm text-faint" aria-hidden="true">
+            {site.jpAccent}
+          </span>
+          <Avatar size="lg" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

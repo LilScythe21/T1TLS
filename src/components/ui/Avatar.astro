@@ -1,0 +1,52 @@
+---
+import { profile } from "@config";
+import { site } from "@config";
+
+interface Props {
+  size?: "md" | "lg";
+  class?: string;
+}
+
+const { size = "lg", class: className = "" } = Astro.props;
+
+const dimension = size === "lg" ? "h-40 w-40 sm:h-48 sm:w-48" : "h-24 w-24";
+---
+
+<div class={`relative shrink-0 ${className}`}>
+  <div class="absolute -inset-3 rounded-pill border border-line-soft" aria-hidden="true"></div>
+  <div
+    class="absolute -right-2 -bottom-2 h-10 w-10 rounded-pill bg-vermillion/15 ring-1 ring-vermillion/40"
+    aria-hidden="true"
+  >
+  </div>
+  {
+    profile.avatar ? (
+      <img
+        src={profile.avatar}
+        alt={`${profile.name} avatar`}
+        width={192}
+        height={192}
+        loading="eager"
+        class={`relative ${dimension} rounded-pill border border-line object-cover`}
+      />
+    ) : (
+      <div
+        class={`relative ${dimension} flex items-center justify-center rounded-pill border border-line bg-gradient-to-br from-raised to-coal`}
+        role="img"
+        aria-label={`${profile.name} placeholder avatar`}
+      >
+        <span
+          class="font-display text-4xl font-semibold text-paper/90 sm:text-5xl"
+          aria-hidden="true"
+        >
+          {profile.monogram}
+        </span>
+        <span
+          class="absolute inset-x-6 bottom-6 h-px bg-gradient-to-r from-transparent via-vermillion/50 to-transparent"
+          aria-hidden="true"
+        />
+      </div>
+    )
+  }
+  <span class="sr-only">{`${site.name} profile image placeholder`}</span>
+</div>

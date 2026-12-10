@@ -1,0 +1,95 @@
+---
+import Base from "@layouts/Base.astro";
+import PageHeader from "@components/ui/PageHeader.astro";
+import SectionHeading from "@components/ui/SectionHeading.astro";
+import UiIcon from "@components/icons/UiIcon.astro";
+import PlatformIcon from "@components/icons/PlatformIcon.astro";
+import Button from "@components/ui/Button.astro";
+import { profile, socialLinks } from "@config";
+import { linkAttrs } from "@utils/links";
+
+const social = socialLinks.filter((l) => ["x", "instagram", "youtube"].includes(l.id));
+---
+
+<Base
+  title="Contact"
+  description="Contact T1TLS — business enquiries, sponsorships, collaborations and tournament invites."
+>
+  <PageHeader
+    eyebrow="連絡"
+    title="Contact"
+    lead="One inbox for everything official. No DMs get lost — email first, socials second."
+  />
+
+  <section class="shell py-14 md:py-20" aria-labelledby="contact-methods-heading">
+    <h2 id="contact-methods-heading" class="sr-only">Contact methods</h2>
+    <div class="grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+      <div>
+        <div id="contact-email">
+          <SectionHeading index="壱" title="Email" jp="メール" />
+        </div>
+        <div class="card relative overflow-hidden p-8" data-reveal>
+          <div
+            class="absolute -top-14 -right-14 h-44 w-44 rounded-full bg-vermillion/[0.07]"
+            aria-hidden="true"
+          >
+          </div>
+          <div class="relative">
+            <a
+              href={`mailto:${profile.contact.email}`}
+              class="group inline-flex items-center gap-3 text-xl font-semibold break-all text-paper transition-colors hover:text-vermillion md:text-2xl"
+            >
+              <UiIcon name="mail" class="h-6 w-6 shrink-0 text-vermillion" />
+              {profile.contact.email}
+            </a>
+            <dl class="mt-8 space-y-4 text-sm">
+              <div class="flex gap-3">
+                <dt class="w-28 shrink-0 text-faint">Response time</dt>
+                <dd class="text-mist">{profile.contact.responseTime}</dd>
+              </div>
+              <div class="flex gap-3">
+                <dt class="w-28 shrink-0 text-faint">Business</dt>
+                <dd class="text-mist">{profile.contact.businessNote}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div id="contact-social">
+          <SectionHeading index="弐" title="Socials" jp="SNS" />
+        </div>
+        <div class="card p-6" data-reveal>
+          <ul class="divide-y divide-line-soft/60">
+            {
+              social.map((link) => (
+                <li>
+                  <a
+                    href={link.url}
+                    class="group flex items-center gap-4 py-4 transition-colors"
+                    {...linkAttrs(link.url)}
+                    aria-label={`${link.label} — opens in a new tab`}
+                  >
+                    <span class="text-mist transition-colors group-hover:text-vermillion">
+                      <PlatformIcon platform={link.platform} class="h-5 w-5" />
+                    </span>
+                    <span class="flex-1">
+                      <span class="block font-semibold text-paper">{link.label}</span>
+                      <span class="block text-sm text-faint">{link.description}</span>
+                    </span>
+                    <UiIcon
+                      name="arrow-up-right"
+                      class="h-4 w-4 text-faint transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-vermillion"
+                    />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+          <Button href="/" variant="outline" class="mt-6 w-full">All links on the homepage</Button>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

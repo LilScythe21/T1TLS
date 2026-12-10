@@ -1,0 +1,47 @@
+---
+/**
+ * Official platform logos rendered from the `simple-icons` dataset
+ * (CC0-licensed brand glyphs). Never hand-drawn or approximated.
+ */
+import {
+  siTwitch,
+  siYoutube,
+  siTiktok,
+  siInstagram,
+  siX,
+  siDiscord,
+  siSteam,
+  siGithub,
+} from "simple-icons";
+import type { PlatformKey } from "@config/types";
+
+interface Props {
+  platform: PlatformKey;
+  class?: string;
+}
+
+const icons: Record<PlatformKey, { path: string; title: string }> = {
+  twitch: siTwitch,
+  youtube: siYoutube,
+  tiktok: siTiktok,
+  instagram: siInstagram,
+  x: siX,
+  discord: siDiscord,
+  steam: siSteam,
+  github: siGithub,
+};
+
+const { platform, class: className = "h-5 w-5" } = Astro.props;
+const icon = icons[platform];
+---
+
+<svg
+  class={className}
+  viewBox="0 0 24 24"
+  fill="currentColor"
+  role="img"
+  aria-label={icon.title}
+  aria-hidden="false"
+>
+  <path d={icon.path}></path>
+</svg>

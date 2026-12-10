@@ -1,0 +1,120 @@
+---
+import { site } from "@config";
+
+const { nav, monogram, name } = site;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+---
+
+<header class="fixed inset-x-0 top-0 z-50 border-b border-line-soft/60 bg-ink/80 backdrop-blur-md">
+  <div class="shell flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
+    <a href="/" class="group flex items-center gap-3" aria-label={`${name} — home`}>
+      <span
+        class="flex h-9 w-9 items-center justify-center rounded-md bg-vermillion font-display text-sm font-semibold text-paper transition-transform duration-300 group-hover:-rotate-6"
+        aria-hidden="true"
+      >
+        {monogram}
+      </span>
+      <span class="font-display text-base font-semibold tracking-[0.18em] text-paper">
+        {name}
+      </span>
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Primary">
+      {
+        nav.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            class:list={[
+              "rounded-pill px-4 py-2 text-sm transition-colors",
+              isActive(item.href)
+                ? "bg-surface text-paper"
+                : "text-mist hover:bg-surface/60 hover:text-paper",
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <button
+      id="menu-toggle"
+      type="button"
+      class="flex h-10 w-10 items-center justify-center rounded-md border border-line text-paper transition-colors hover:border-vermillion/60 hover:text-vermillion md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Open menu"
+    >
+      <svg
+        class="h-5 w-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path class="icon-open" d="M4 7h16M4 12h16M4 17h16"></path>
+        <path class="icon-close hidden" d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+  </div>
+
+  <div
+    id="mobile-menu"
+    class="hidden border-t border-line-soft bg-ink/95 backdrop-blur-md md:hidden"
+  >
+    <nav class="shell flex flex-col py-4" aria-label="Mobile">
+      {
+        nav.map((item, i) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            class:list={[
+              "flex items-center justify-between border-b border-line-soft/50 py-3.5 text-base last:border-0",
+              isActive(item.href) ? "text-vermillion" : "text-paper",
+            ]}
+          >
+            <span>{item.label}</span>
+            <span class="font-display text-xs text-faint" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById("menu-toggle");
+  const menu = document.getElementById("mobile-menu");
+
+  if (toggle && menu) {
+    const iconOpen = toggle.querySelector<HTMLElement>(".icon-open");
+    const iconClose = toggle.querySelector<HTMLElement>(".icon-close");
+
+    const setMenu = (open: boolean) => {
+      menu.classList.toggle("hidden", !open);
+      iconOpen?.classList.toggle("hidden", open);
+      iconClose?.classList.toggle("hidden", !open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+
+    toggle.addEventListener("click", () => {
+      setMenu(menu.classList.contains("hidden"));
+    });
+
+    menu.addEventListener("click", (event) => {
+      if (event.target instanceof Element && event.target.closest("a")) setMenu(false);
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") setMenu(false);
+    });
+  }
+</script>

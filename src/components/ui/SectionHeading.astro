@@ -1,0 +1,64 @@
+---
+/**
+ * Editorial section header: kanji index, red rule, display title,
+ * optional Japanese accent and an optional right-aligned link.
+ */
+import UiIcon from "@components/icons/UiIcon.astro";
+import { linkAttrs } from "@utils/links";
+
+interface Props {
+  index: string;
+  title: string;
+  jp?: string;
+  lead?: string;
+  link?: { label: string; href: string };
+  align?: "left" | "center";
+}
+
+const { index, title, jp, lead, link, align = "left" } = Astro.props;
+const attrs = link ? linkAttrs(link.href) : {};
+---
+
+<div class={`mb-10 md:mb-14 ${align === "center" ? "text-center" : ""}`} data-reveal>
+  <div class={`flex items-end justify-between gap-6 ${align === "center" ? "justify-center" : ""}`}>
+    <div class="flex items-start gap-4">
+      <span class="font-display mt-1 text-sm text-vermillion" aria-hidden="true">{index}</span>
+      <div>
+        <h2 class="font-display text-3xl leading-tight font-semibold text-paper md:text-4xl">
+          {title}
+        </h2>
+        {lead && <p class="mt-3 max-w-xl text-sm leading-relaxed text-mist md:text-base">{lead}</p>}
+      </div>
+    </div>
+    {
+      jp && (
+        <span
+          class="vertical-jp hidden shrink-0 pb-1 text-xs text-faint md:block"
+          aria-hidden="true"
+        >
+          {jp}
+        </span>
+      )
+    }
+  </div>
+  {
+    link && (
+      <a
+        href={link.href}
+        class="group mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-mist transition-colors hover:text-vermillion"
+        {...attrs}
+      >
+        {link.label}
+        <UiIcon
+          name="arrow-right"
+          class="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1"
+        />
+      </a>
+    )
+  }
+  <div
+    class="mt-6 h-px w-full bg-gradient-to-r from-line via-line/40 to-transparent"
+    aria-hidden="true"
+  >
+  </div>
+</div>

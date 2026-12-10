@@ -1,0 +1,34 @@
+---
+import { linkAttrs } from "@utils/links";
+
+interface Props {
+  href: string;
+  variant?: "primary" | "outline" | "ghost";
+  size?: "md" | "lg";
+  class?: string;
+}
+
+const { href, variant = "primary", size = "md", class: className = "" } = Astro.props;
+
+const base =
+  "group/btn inline-flex items-center justify-center gap-2 rounded-pill font-semibold tracking-wide transition-all duration-300 select-none";
+
+const sizes: Record<string, string> = {
+  md: "px-5 py-2.5 text-sm",
+  lg: "px-7 py-3.5 text-base",
+};
+
+const variants: Record<string, string> = {
+  primary:
+    "bg-vermillion text-paper shadow-[0_10px_30px_-12px] shadow-vermillion/60 hover:bg-vermillion-deep hover:-translate-y-0.5 active:translate-y-0",
+  outline:
+    "border border-line text-paper hover:border-vermillion/60 hover:text-vermillion hover:-translate-y-0.5 active:translate-y-0",
+  ghost: "text-mist hover:text-paper",
+};
+
+const attrs = linkAttrs(href);
+---
+
+<a href={href} class={`${base} ${sizes[size]} ${variants[variant]} ${className}`} {...attrs}>
+  <slot />
+</a>

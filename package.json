@@ -1,0 +1,30 @@
+{
+  "name": "t1tls",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "T1TLS — Japanese-inspired gaming portfolio and link hub",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "lint": "prettier --check .",
+    "format": "prettier --write .",
+    "assets": "node scripts/generate-assets.mjs",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.4",
+    "@astrojs/sitemap": "^3.6.0",
+    "@fontsource/zen-kaku-gothic-new": "^5.2.8",
+    "@fontsource/shippori-mincho": "^5.2.8",
+    "@tailwindcss/vite": "^4.1.16",
+    "astro": "^5.15.0",
+    "prettier": "^3.6.2",
+    "prettier-plugin-astro": "^0.14.1",
+    "simple-icons": "^15.0.1",
+    "tailwindcss": "^4.1.16",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,35 @@
+---
+import type { SetupCategory } from "@config";
+import UiIcon from "@components/icons/UiIcon.astro";
+
+interface Props {
+  category: SetupCategory;
+}
+
+const { category } = Astro.props;
+---
+
+<div class="card flex h-full flex-col p-6" data-reveal>
+  <div class="flex items-center gap-3">
+    <span
+      class="flex h-10 w-10 items-center justify-center rounded-md border border-line-soft bg-raised text-vermillion"
+    >
+      <UiIcon name={category.icon} class="h-5 w-5" />
+    </span>
+    <h2 class="font-display text-lg font-semibold text-paper">{category.title}</h2>
+  </div>
+
+  <dl class="mt-5 flex-1 divide-y divide-line-soft/60">
+    {
+      category.specs.map((spec) => (
+        <div class="flex items-baseline justify-between gap-4 py-2.5">
+          <dt class="shrink-0 text-sm text-faint">{spec.label}</dt>
+          <dd class="text-right text-sm text-paper">
+            {spec.value}
+            {spec.note && <span class="ml-1.5 text-xs text-faint/70">({spec.note})</span>}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</div>

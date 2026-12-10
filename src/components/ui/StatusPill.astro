@@ -1,0 +1,24 @@
+---
+interface Props {
+  online: boolean;
+  label: string;
+  class?: string;
+}
+
+const { online, label, class: className = "" } = Astro.props;
+---
+
+<p
+  class={`inline-flex max-w-full items-center gap-2.5 rounded-pill border border-line-soft bg-coal/80 px-4 py-1.5 text-xs text-mist ${className}`}
+>
+  <span class="relative flex h-2 w-2 shrink-0">
+    <span
+      class={`absolute inline-flex h-full w-full rounded-full ${online ? "bg-emerald-400 status-dot-live" : "bg-faint"}`}
+      aria-hidden="true"></span>
+    <span
+      class={`relative inline-flex h-2 w-2 rounded-full ${online ? "bg-emerald-400" : "bg-faint"}`}
+      aria-hidden="true"></span>
+  </span>
+  <span class="truncate">{label}</span>
+  <span class="sr-only">{online ? "Status: online" : "Status: offline"}</span>
+</p>
