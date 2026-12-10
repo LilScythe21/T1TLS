@@ -97,25 +97,34 @@ src/
 ## Signature intro & page transitions
 
 The site has a cinematic brand sequence — **"Twenty1 The Last Berserk" / 最後の狂戦士** —
-that plays as a full-screen intro on first visit and replays between page
-navigations. It is built into the site architecture (no separate intro page):
+that plays as a full-screen intro on first visit and replays (shorter) between
+page navigations. It is built into the site architecture (no separate intro page):
 
 - **Astro `<ClientRouter />`** handles client-side navigation (no full reloads,
   correct back/forward history, direct URLs work).
-- The overlay (`src/components/brand/BrandIntro.astro`) persists across
-  navigations via `transition:persist` and is driven by a `data-phase` state
-  machine (`intro → dark → reveal → exit → idle`) with CSS-only transitions.
-- Timing: 300 ms dark → 700 ms title fade-in → JP subtitle follows at 350 ms
-  (500 ms) → hold → fade-out → new page reveal. Tweaking `REVEAL_TOTAL` /
-  `EXIT_MS` in the component and the delays in `src/styles/global.css` adjusts it.
-- Guards: rapid navigation cannot double-trigger (timers are cleared per
-  navigation), a watchdog force-releases the overlay, scrolling is locked during
-  transitions, and the intro plays once per browser session (`sessionStorage`).
-- Accessibility: `prefers-reduced-motion` disables the overlay entirely (instant
-  swaps), and a pure-CSS fallback plays a self-hiding intro when JavaScript is
-  unavailable.
+- **Motion engine** (`src/components/brand/BrandIntro.astro`): all animation runs
+  on the native Web Animations API — cancelable, GPU-friendly (opacity/transform
+  only), zero bundle cost. The overlay persists via `transition:persist`.
+- **Adaptive profiles** (`desktop / tablet / mobile`) pick durations from viewport
+  size, device memory, CPU cores, connection quality (Save-Data / 2G) and a one-shot
+  frame-rate sample during the first transition; slow sessions are downgraded
+  automatically for the rest of the visit.
+- **Adaptive contexts**: first visit plays the full signature intro (~2.5 s);
+  internal navigation uses a shorter sequence; rapid repeated navigation and
+  back/forward get compressed timings (~60 %) with the latest destination winning.
+- **Content-aware reveals**: the destination's entrance is chosen per route —
+  homepage lifts in cinematically, portfolio/projects/setup get restrained
+  staggered card reveals (max 6 items), everything else a consistent fade.
+- **Robustness**: generation counters cancel superseded sequences, a watchdog and
+  `visibilitychange`/`pagehide` handlers release the overlay, scroll is locked
+  only while covered, loader errors propagate after release, and a 7 s inline
+  failsafe un-gates content if scripts never load.
+- **Accessibility**: `prefers-reduced-motion` disables the overlay entirely
+  (instant swaps, no gating), a pure-CSS fallback intro plays without JavaScript,
+  and `main` receives focus after each navigation for screen-reader context.
 
-Edit the wording in `src/config/site.ts` (`site.brand`).
+Edit the wording in `src/config/site.ts` (`site.brand`) and the timing tables
+(`TIMINGS` / `INTRO_SCALE`) in `BrandIntro.astro`.
 
 ## Design system
 

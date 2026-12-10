@@ -214,8 +214,9 @@
 
   /* --- Brand intro / transition overlay -------------------------------- */
 
-  main {
-    transition: opacity 0.28s ease;
+  main:focus,
+  main:focus-visible {
+    outline: none;
   }
 
   #brand-overlay {
@@ -239,9 +240,6 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition:
-      opacity 0.65s ease,
-      visibility 0s linear 0.65s;
 
     @supports (height: 100dvh) {
       height: 100dvh;
@@ -258,20 +256,12 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  #brand-overlay[data-phase="intro"],
-  #brand-overlay[data-phase="dark"],
-  #brand-overlay[data-phase="reveal"] {
+  /* Paint-time cover: keeps the viewport dark from the very first frame
+     until the JS engine takes over (phase "transition" is WAAPI-driven). */
+  #brand-overlay[data-phase="intro"] {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 0.25s ease;
-  }
-
-  #brand-overlay[data-phase="exit"] {
-    opacity: 0;
-    visibility: visible;
-    pointer-events: none;
-    transition: opacity 0.65s ease;
   }
 
   .brand-inner {
@@ -298,7 +288,7 @@
     position: relative;
     opacity: 0;
     transform: translateY(10px);
-    transition: none;
+    will-change: opacity, transform;
   }
 
   .brand-title {
@@ -330,26 +320,12 @@
     color: var(--color-mist);
   }
 
-  #brand-overlay[data-phase="reveal"] .brand-title {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.7s ease,
-      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  #brand-overlay[data-phase="reveal"] .brand-rule {
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.6s ease 0.5s;
-  }
-
-  #brand-overlay[data-phase="reveal"] .brand-jp {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.5s ease 0.35s,
-      transform 0.5s ease 0.35s;
+  /* Content gating: while the intro/transition covers the viewport, hold
+     hero entrance animations so they play in sync with the page reveal. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js main[data-reveal-gate="1"] .animate-rise {
+      animation-play-state: paused;
+    }
   }
 
   /* Skip a replayed intro in the same session (set before first paint). */

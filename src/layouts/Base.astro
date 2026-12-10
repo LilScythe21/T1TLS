@@ -68,23 +68,33 @@ const ogImage = new URL("/og.png", site.url);
 
     <Nav />
 
-    <main id="main" class="flex-1 pt-16 md:pt-[4.5rem]">
+    <main id="main" tabindex="-1" data-reveal-gate="1" class="flex-1 pt-16 md:pt-[4.5rem]">
       <slot />
     </main>
 
     <Footer />
     <BrandIntro />
 
+    <script is:inline>
+      setTimeout(function () {
+        var m = document.getElementById("main");
+        if (m) m.removeAttribute("data-reveal-gate");
+      }, 7000);
+    </script>
+
     <script>
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
       function initReveals() {
         const revealables = document.querySelectorAll<HTMLElement>("[data-reveal]");
+        const main = document.getElementById("main");
+        const gated = main?.getAttribute("data-reveal-gate") === "1";
 
         if (reduceMotion.matches || !("IntersectionObserver" in window)) {
           revealables.forEach((el) => el.classList.add("is-visible"));
           return;
         }
+
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
@@ -96,9 +106,19 @@ const ogImage = new URL("/og.png", site.url);
           },
           { rootMargin: "0px 0px -10% 0px", threshold: 0.08 },
         );
-        revealables.forEach((el) => observer.observe(el));
+        revealables.forEach((el) => {
+          if (gated) {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 0.92) return;
+          }
+          observer.observe(el);
+        });
       }
 
+      document.addEventListener("t1tls:reveal-release", () => {
+        document.getElementById("main")?.removeAttribute("data-reveal-gate");
+        initReveals();
+      });
       document.addEventListener("astro:page-load", initReveals);
       initReveals();
     </script>

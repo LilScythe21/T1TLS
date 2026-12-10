@@ -1,18 +1,19 @@
 ---
 /**
- * Signature cinematic intro + page-transition overlay.
+ * Signature cinematic intro + adaptive page-transition engine.
  *
- * The element persists across client-side navigations (`transition:persist`)
- * and is driven entirely by `data-phase`:
+ * The overlay persists across client-side navigations (`transition:persist`).
+ * All motion runs on the native Web Animations API (cancelable, GPU-friendly,
+ * zero bundle cost) through a generation-guarded state machine:
  *
- *   intro    — initial page load: dark screen, title, then JP subtitle (JS-timed)
- *   dark     — navigation started: solid dark screen, content hidden
- *   reveal   — branding fades in (CSS transitions with staggered delays)
- *   exit     — branding fades out, new page is revealed underneath
- *   idle     — hidden, inert
+ *   - First visit  → full signature intro (dark → title → JP subtitle → hold → fade-out).
+ *   - Internal nav → shorter adaptive transition synced to the router
+ *     (astro:before-preparation / after-swap / page-load).
+ *   - Rapid or back/forward navigation → compressed timings, latest destination wins.
+ *   - Reduced motion → no overlay at all, instant swaps.
  *
- * Without JavaScript the overlay plays a pure-CSS version once and hides
- * itself; `prefers-reduced-motion` disables it completely.
+ * Reveal timing adapts to screen size, device memory/CPU/connection and a
+ * one-shot frame-rate sample taken during the first transition.
  */
 import { site } from "@config";
 const { brand } = site;
@@ -27,115 +28,480 @@ const { brand } = site;
 </div>
 
 <script>
-  const overlay = document.getElementById("brand-overlay");
-  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const overlayNode = document.getElementById("brand-overlay");
 
-  const REVEAL_TOTAL = 900;
-  const EXIT_MS = 700;
+  if (overlayNode) {
+    const overlay = overlayNode;
+    const html = document.documentElement;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    type Profile = "desktop" | "tablet" | "mobile";
 
-  let timers: ReturnType<typeof setTimeout>[] = [];
-  let watchdog: ReturnType<typeof setTimeout> | undefined;
-  let transitioning = false;
+    const EASE = {
+      standard: "cubic-bezier(0.33, 0, 0.2, 1)",
+      out: "cubic-bezier(0.22, 1, 0.36, 1)",
+    };
 
-  const clearTimers = () => {
-    timers.forEach(clearTimeout);
-    timers = [];
-  };
+    type Timings = {
+      pageOut: number;
+      cover: number;
+      brandIn: number;
+      jpDelay: number;
+      jpIn: number;
+      hold: number;
+      brandOut: number;
+      pageIn: number;
+      stagger: number;
+    };
 
-  const later = (fn: () => void, ms: number) => {
-    timers.push(setTimeout(fn, ms));
-  };
+    const TIMINGS: Record<Profile, Timings> = {
+      desktop: {
+        pageOut: 420,
+        cover: 320,
+        brandIn: 560,
+        jpDelay: 300,
+        jpIn: 400,
+        hold: 420,
+        brandOut: 560,
+        pageIn: 500,
+        stagger: 45,
+      },
+      tablet: {
+        pageOut: 330,
+        cover: 260,
+        brandIn: 460,
+        jpDelay: 250,
+        jpIn: 340,
+        hold: 330,
+        brandOut: 460,
+        pageIn: 400,
+        stagger: 40,
+      },
+      mobile: {
+        pageOut: 250,
+        cover: 200,
+        brandIn: 380,
+        jpDelay: 220,
+        jpIn: 290,
+        hold: 240,
+        brandOut: 340,
+        pageIn: 320,
+        stagger: 35,
+      },
+    };
 
-  const lock = () => {
-    document.documentElement.style.overflow = "hidden";
-  };
+    const INTRO_SCALE: Record<Profile, number> = { desktop: 1, tablet: 0.85, mobile: 0.72 };
 
-  const unlock = () => {
-    document.documentElement.style.overflow = "";
-  };
+    const KF = {
+      coverIn: [{ opacity: 0 }, { opacity: 1 }] as Keyframe[],
+      fadeOut: [{ opacity: 1 }, { opacity: 0 }] as Keyframe[],
+      titleIn: [
+        { opacity: 0, transform: "translateY(12px)" },
+        { opacity: 1, transform: "translateY(0)" },
+      ] as Keyframe[],
+      jpIn: [
+        { opacity: 0, transform: "translateY(8px)" },
+        { opacity: 1, transform: "translateY(0)" },
+      ] as Keyframe[],
+      ruleIn: [{ opacity: 0 }, { opacity: 1 }] as Keyframe[],
+      pageIn: [{ opacity: 0 }, { opacity: 1 }] as Keyframe[],
+      pageInLift: [
+        { opacity: 0, transform: "translateY(14px)" },
+        { opacity: 1, transform: "none" },
+      ] as Keyframe[],
+    };
 
-  const forceIdle = () => {
-    clearTimers();
-    if (watchdog) clearTimeout(watchdog);
-    if (overlay) overlay.dataset.phase = "idle";
-    unlock();
-    transitioning = false;
-  };
+    let profile: Profile = detectProfile();
+    let gen = 0;
+    let busy = false;
+    let navigated = false;
+    let anims: Animation[] = [];
+    let timers: ReturnType<typeof setTimeout>[] = [];
+    let pendingWaits: (() => void)[] = [];
+    let watchdog: ReturnType<typeof setTimeout> | undefined;
+    let lastNavAt = 0;
+    let popAt = 0;
+    let sampled = false;
 
-  const arm = (ms: number) => {
-    if (watchdog) clearTimeout(watchdog);
-    watchdog = setTimeout(forceIdle, ms);
-  };
+    const skipIntro = html.classList.contains("brand-skip-intro");
 
-  /** Show branding, hold, then fade the overlay away. */
-  const reveal = (holdMs: number) => {
-    if (!overlay) return;
-    overlay.dataset.phase = "reveal";
-    later(() => {
-      if (overlay) overlay.dataset.phase = "exit";
-    }, REVEAL_TOTAL + holdMs);
-    later(forceIdle, REVEAL_TOTAL + holdMs + EXIT_MS + 120);
-  };
-
-  const skipIntro = (() => {
-    try {
-      return sessionStorage.getItem("t1tls-intro") === "1";
-    } catch {
-      return false;
+    function detectProfile(): Profile {
+      const nav = navigator as Navigator & {
+        deviceMemory?: number;
+        connection?: { saveData?: boolean; effectiveType?: string };
+      };
+      const w = window.innerWidth;
+      const mem = nav.deviceMemory ?? 8;
+      const cores = navigator.hardwareConcurrency ?? 8;
+      const conn = nav.connection;
+      const slowConn =
+        Boolean(conn?.saveData) ||
+        conn?.effectiveType === "2g" ||
+        conn?.effectiveType === "slow-2g";
+      let p: Profile = w < 700 ? "mobile" : w < 1100 ? "tablet" : "desktop";
+      if (slowConn || mem <= 2 || cores <= 2) p = p === "desktop" ? "tablet" : "mobile";
+      return p;
     }
-  })();
 
-  if (overlay) {
-    if (reducedMotion.matches) {
-      overlay.dataset.phase = "idle";
+    function downgradeProfile() {
+      profile = profile === "desktop" ? "tablet" : "mobile";
+    }
+
+    function samplePerformance(windowMs: number) {
+      if (sampled || profile === "mobile") return;
+      sampled = true;
+      let frames = 0;
+      let longFrames = 0;
+      const start = performance.now();
+      let last = start;
+      const tick = (now: number) => {
+        if (now - last > 34) longFrames++;
+        last = now;
+        frames++;
+        if (now - start < windowMs) requestAnimationFrame(tick);
+        else if (frames > 0 && longFrames / frames > 0.25) downgradeProfile();
+      };
+      requestAnimationFrame(tick);
+    }
+
+    function pickTiming(rapid: boolean, pop: boolean): Timings {
+      const base = TIMINGS[profile];
+      if (!rapid && !pop) return { ...base };
+      const f = 0.6;
+      return {
+        pageOut: Math.round(base.pageOut * f),
+        cover: Math.round(base.cover * f),
+        brandIn: Math.round(base.brandIn * f),
+        jpDelay: Math.round(base.jpDelay * f),
+        jpIn: Math.round(base.jpIn * f),
+        hold: Math.min(base.hold, 160),
+        brandOut: Math.round(base.brandOut * f),
+        pageIn: Math.round(base.pageIn * f),
+        stagger: 24,
+      };
+    }
+
+    const stale = (g: number) => g !== gen;
+
+    const wait = (ms: number) =>
+      new Promise<void>((resolve) => {
+        pendingWaits.push(resolve);
+        timers.push(setTimeout(resolve, ms));
+      });
+
+    function track(anim: Animation) {
+      anims.push(anim);
+    }
+
+    function cancelAll() {
+      anims.forEach((a) => {
+        try {
+          a.cancel();
+        } catch {
+          /* already finished */
+        }
+      });
+      anims = [];
+      timers.forEach(clearTimeout);
+      timers = [];
+      // Resolve (never reject) in-flight sequence waits so superseded runs
+      // settle immediately and hit their generation guard instead of hanging.
+      pendingWaits.forEach((resolve) => resolve());
+      pendingWaits = [];
+    }
+
+    function lock() {
+      html.style.overflow = "hidden";
+    }
+
+    function unlock() {
+      html.style.overflow = "";
+    }
+
+    function setPhase(phase: string) {
+      overlay.dataset.phase = phase;
+    }
+
+    function showCoverInstant() {
+      overlay.style.opacity = "1";
+      overlay.style.visibility = "visible";
+      overlay.style.pointerEvents = "auto";
+    }
+
+    function showCoverAnimated(duration: number) {
+      overlay.style.visibility = "visible";
+      overlay.style.pointerEvents = "auto";
+      const from = Number.parseFloat(getComputedStyle(overlay).opacity) || 0;
+      if (from < 0.99) {
+        track(
+          overlay.animate([{ opacity: from }, { opacity: 1 }], {
+            duration,
+            easing: EASE.standard,
+            fill: "forwards",
+          }),
+        );
+      } else {
+        overlay.style.opacity = "1";
+      }
+    }
+
+    function hideInstant() {
+      overlay.style.opacity = "";
+      overlay.style.visibility = "";
+      overlay.style.pointerEvents = "";
+      setPhase("idle");
+    }
+
+    function focusMain() {
+      if (navigated) document.getElementById("main")?.focus({ preventScroll: true });
+    }
+
+    function releaseGate(t?: Timings) {
+      const main = document.querySelector<HTMLElement>("main");
+      if (!main) return;
+      if (t) applyStagger(main, t);
+      main.removeAttribute("data-reveal-gate");
+      document.dispatchEvent(new CustomEvent("t1tls:reveal-release"));
+    }
+
+    function forceIdle() {
+      gen++;
+      cancelAll();
+      if (watchdog) clearTimeout(watchdog);
+      releaseGate();
+      hideInstant();
+      unlock();
+      busy = false;
+      focusMain();
+    }
+
+    function arm(ms: number) {
+      if (watchdog) clearTimeout(watchdog);
+      watchdog = setTimeout(forceIdle, ms);
+    }
+
+    function revealMode(path: string): "home" | "stagger" | "smooth" | "fade" {
+      if (path === "/" || path === "") return "home";
+      if (path.startsWith("/portfolio") || path.startsWith("/projects")) return "stagger";
+      if (path.startsWith("/setup")) return "smooth";
+      return "fade";
+    }
+
+    function applyStagger(main: HTMLElement, t: Timings) {
+      const mode = revealMode(location.pathname);
+      if (mode === "fade") return;
+      const items = Array.from(main.querySelectorAll<HTMLElement>("[data-reveal]")).filter((el) => {
+        const rect = el.getBoundingClientRect();
+        return rect.top >= 0 && rect.top < window.innerHeight * 0.92;
+      });
+      items
+        .slice(0, 6)
+        .forEach((el, i) =>
+          el.style.setProperty("--reveal-delay", `${Math.round(i * t.stagger)}ms`),
+        );
+    }
+
+    async function brandIn(t: Timings, g: number) {
+      const title = overlay.querySelector<HTMLElement>(".brand-title");
+      const rule = overlay.querySelector<HTMLElement>(".brand-rule");
+      const jp = overlay.querySelector<HTMLElement>(".brand-jp");
+      if (title)
+        track(
+          title.animate(KF.titleIn, { duration: t.brandIn, easing: EASE.out, fill: "forwards" }),
+        );
+      if (rule)
+        track(
+          rule.animate(KF.ruleIn, {
+            duration: t.jpIn,
+            delay: t.jpDelay,
+            easing: EASE.standard,
+            fill: "forwards",
+          }),
+        );
+      if (jp)
+        track(
+          jp.animate(KF.jpIn, {
+            duration: t.jpIn,
+            delay: t.jpDelay,
+            easing: EASE.out,
+            fill: "forwards",
+          }),
+        );
+      await wait(t.jpDelay + t.jpIn);
+      if (stale(g)) throw new Error("superseded");
+    }
+
+    async function brandOutAndReveal(t: Timings, g: number) {
+      overlay.style.pointerEvents = "none";
+      track(
+        overlay.animate(KF.fadeOut, {
+          duration: t.brandOut,
+          easing: EASE.standard,
+          fill: "forwards",
+        }),
+      );
+
+      const main = document.querySelector<HTMLElement>("main");
+      if (main) {
+        releaseGate(t);
+        const mode = revealMode(location.pathname);
+        const lift = profile !== "mobile" && (mode === "home" || mode === "smooth");
+        main.style.opacity = "0";
+        track(
+          main.animate(lift ? KF.pageInLift : KF.pageIn, {
+            duration: t.pageIn,
+            delay: Math.round(t.brandOut * 0.35),
+            easing: EASE.out,
+            fill: "forwards",
+          }),
+        );
+      }
+      await wait(Math.round(t.brandOut * 0.35) + t.pageIn + 60);
+      if (stale(g)) throw new Error("superseded");
+    }
+
+    function finish() {
+      gen++;
+      cancelAll();
+      if (watchdog) clearTimeout(watchdog);
+      hideInstant();
+      unlock();
+      busy = false;
+      focusMain();
+    }
+
+    async function playIntro() {
+      const g = ++gen;
+      const f = INTRO_SCALE[profile] ?? 1;
+      const t: Timings = {
+        pageOut: 0,
+        cover: 0,
+        brandIn: Math.round(700 * f),
+        jpDelay: Math.round(380 * f),
+        jpIn: Math.round(500 * f),
+        hold: Math.round(600 * f),
+        brandOut: Math.round(700 * f),
+        pageIn: Math.round(620 * f),
+        stagger: 50,
+      };
+      showCoverInstant();
+      setPhase("transition");
+      try {
+        await wait(320);
+        if (stale(g)) return;
+        await brandIn(t, g);
+        await wait(t.hold);
+        if (stale(g)) return;
+        await brandOutAndReveal(t, g);
+        finish();
+      } catch {
+        if (stale(g)) return;
+        forceIdle();
+      }
+    }
+
+    // --- Initial visit -----------------------------------------------------
+    if (reduced.matches) {
+      setPhase("idle");
+      releaseGate();
     } else if (skipIntro) {
-      overlay.dataset.phase = "idle";
+      setPhase("idle");
+      releaseGate();
     } else {
       try {
         sessionStorage.setItem("t1tls-intro", "1");
       } catch {
-        /* storage unavailable — intro simply replays on full reloads */
+        /* storage unavailable — intro replays on full reloads */
       }
-      transitioning = true;
-      lock();
-      arm(9000);
-      later(() => reveal(600), 300);
+      playIntro();
     }
 
+    // --- Internal navigation ------------------------------------------------
     document.addEventListener("astro:before-preparation", (event) => {
       const e = event as Event & { loader: () => Promise<void> };
-      if (reducedMotion.matches) return;
+      if (reduced.matches) return;
 
-      clearTimers();
-      transitioning = true;
-      lock();
-      arm(9000);
-      if (overlay) overlay.dataset.phase = "dark";
+      const now = performance.now();
+      const rapid = busy || now - lastNavAt < 1400;
+      const pop = now - popAt < 200;
+      lastNavAt = now;
 
-      const main = document.querySelector("main");
-      if (main) main.style.opacity = "0";
-
-      const originalLoader = e.loader;
+      const original = e.loader;
       e.loader = async () => {
-        await new Promise((resolve) => setTimeout(resolve, 280));
-        await originalLoader();
+        const g = ++gen;
+        const wasBusy = busy;
+        busy = true;
+        lock();
+        arm(9000);
+        cancelAll();
+        const t = pickTiming(rapid, pop);
+
+        const main = document.querySelector<HTMLElement>("main");
+        if (main && !wasBusy) {
+          track(
+            main.animate(KF.fadeOut, {
+              duration: t.pageOut,
+              easing: EASE.standard,
+              fill: "forwards",
+            }),
+          );
+        }
+        if (wasBusy) showCoverInstant();
+        else showCoverAnimated(t.cover);
+        samplePerformance(t.pageOut + 240);
+
+        await wait(Math.max(t.pageOut, 240));
+        if (stale(g)) return;
+        try {
+          await original();
+        } catch (err) {
+          forceIdle();
+          throw err;
+        }
       };
     });
 
     document.addEventListener("astro:after-swap", () => {
-      if (!transitioning || reducedMotion.matches) {
+      if (!busy) {
         forceIdle();
         return;
       }
       lock();
-      reveal(450);
+      const now = performance.now();
+      const t = pickTiming(now - lastNavAt < 1400, now - popAt < 200);
+      runReveal(t, ++gen);
     });
 
+    async function runReveal(t: Timings, g: number) {
+      try {
+        await brandIn(t, g);
+        await wait(t.hold);
+        if (stale(g)) return;
+        await brandOutAndReveal(t, g);
+        finish();
+      } catch {
+        if (stale(g)) return;
+        forceIdle();
+      }
+    }
+
     document.addEventListener("astro:page-load", () => {
-      if (!transitioning) {
-        if (overlay) overlay.dataset.phase = "idle";
+      if (!busy) {
+        hideInstant();
         unlock();
       }
+      navigated = true;
+    });
+
+    window.addEventListener("popstate", () => {
+      popAt = performance.now();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && busy) forceIdle();
+    });
+
+    window.addEventListener("pagehide", () => {
+      if (busy) forceIdle();
     });
   }
 </script>
