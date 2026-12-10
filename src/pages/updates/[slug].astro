@@ -7,7 +7,7 @@ export async function getStaticPaths() {
   const now = new Date();
   const updates = await getCollection("updates");
   return updates
-    .filter((u) => !u.data.draft && u.data.pubDate <= now)
+    .filter((u) => !u.data.draft && u.data.status === "published" && u.data.pubDate <= now)
     .map((update) => ({
       params: { slug: update.id },
       props: { update },
