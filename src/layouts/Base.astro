@@ -143,28 +143,41 @@ const ogImage = new URL(ogImagePath ?? "/og.png", site.url);
       // Reload only after the visitor accepts the update toast; never while
       // they are interacting with the site.
       let refreshing = false;
+      let swRegistration: ServiceWorkerRegistration | null = null;
       navigator.serviceWorker?.addEventListener("controllerchange", () => {
         if (refreshing) return;
         refreshing = true;
         window.location.reload();
       });
 
-      document.getElementById("pwa-reload")?.addEventListener("click", () => {
-        navigator.serviceWorker.controller?.postMessage("SKIP_WAITING");
-      });
-
       function notifyUpdate() {
         document.getElementById("pwa-update")?.removeAttribute("hidden");
       }
+
+      function syncUpdateToast() {
+        const hasUpdate = Boolean(swRegistration?.waiting && navigator.serviceWorker.controller);
+        document.getElementById("pwa-update")?.toggleAttribute("hidden", !hasUpdate);
+      }
+
+      // Delegated on document: the toast DOM is swapped by view transitions,
+      // so a listener bound once to the initial button would be lost after
+      // the first client-side navigation.
+      document.addEventListener("click", (event) => {
+        const button = (event.target as HTMLElement | null)?.closest("#pwa-reload");
+        if (!button) return;
+        button.textContent = "Updating…";
+        navigator.serviceWorker.controller?.postMessage("SKIP_WAITING");
+      });
+
+      document.addEventListener("astro:page-load", syncUpdateToast);
 
       if (import.meta.env.PROD && "serviceWorker" in navigator) {
         window.addEventListener("load", () => {
           navigator.serviceWorker
             .register("/sw.js")
             .then((registration) => {
-              if (registration.waiting && navigator.serviceWorker.controller) {
-                notifyUpdate();
-              }
+              swRegistration = registration;
+              syncUpdateToast();
               registration.addEventListener("updatefound", () => {
                 const installing = registration.installing;
                 if (!installing) return;

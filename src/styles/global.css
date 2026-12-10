@@ -396,6 +396,10 @@
     box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.7);
   }
 
+  .pwa-toast[hidden] {
+    display: none;
+  }
+
   .pwa-toast-btn {
     border-radius: var(--radius-pill);
     background-color: var(--color-vermillion);
