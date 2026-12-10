@@ -1,7 +1,7 @@
 ---
 import { site } from "@config";
 
-const { nav, monogram, name } = site;
+const { nav, name } = site;
 const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 
 const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
@@ -10,12 +10,18 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
 <header class="fixed inset-x-0 top-0 z-50 border-b border-line-soft/60 bg-ink/80 backdrop-blur-md">
   <div class="shell flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
     <a href="/" class="group flex items-center gap-3" aria-label={`${name} — home`}>
-      <span
-        class="flex h-9 w-9 items-center justify-center rounded-md bg-vermillion font-display text-sm font-semibold text-paper transition-transform duration-300 group-hover:-rotate-6"
-        aria-hidden="true"
-      >
-        {monogram}
-      </span>
+      <picture>
+        <source type="image/webp" srcset="/brand/logo-twenty1.webp" />
+        <img
+          src="/brand/logo-twenty1.png"
+          alt=""
+          width="225"
+          height="96"
+          loading="eager"
+          decoding="async"
+          class="h-9 w-auto transition-opacity duration-300 group-hover:opacity-80"
+        />
+      </picture>
       <span class="font-display text-base font-semibold tracking-[0.18em] text-paper">
         {name}
       </span>

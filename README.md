@@ -75,7 +75,16 @@ claims to be a real achievement until you add it.
 2. Replace placeholder usernames/URLs in `src/config/links.ts` and
    `src/config/profile.ts` (email, Discord invite, location).
 3. Regenerate social images after editing `public/social-card.svg`:
-   `npm run assets` (produces `public/og.png` and `public/apple-touch-icon.png`).
+   `npm run assets`.
+
+## Brand assets
+
+All logo/icon sources live in **`src/assets/brand/`** (`logo-twenty1.png`,
+`icon-ls21.png`, `avatar-source.jpg`). `npm run assets` derives every optimized
+raster from them: header logo (`public/brand/logo-twenty1.png|.webp`), favicon
+PNGs + `public/favicon.ico`, `apple-touch-icon.png`, the homepage avatar
+(`public/brand/avatar.jpg`) and `public/og.png`. Swap a source file and re-run
+the script — never hand-edit the generated outputs.
 
 ## Fonts & performance
 

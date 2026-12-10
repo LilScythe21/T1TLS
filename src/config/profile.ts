@@ -4,10 +4,10 @@ export const profile = {
   handle: "@t1tls",
   monogram: "T1",
   /**
-   * Path to the profile photo, relative to `/public` (e.g. "/images/avatar.jpg").
+   * Path to the profile photo, relative to `/public` (e.g. "/brand/avatar.jpg").
    * Leave `null` to use the built-in monogram avatar placeholder.
    */
-  avatar: null as string | null,
+  avatar: "/brand/avatar.jpg",
   tagline: "Competitive FPS player · Variety streamer",
   intro:
     "Competitive FPS player and content creator. Live most evenings — ranked grinds, scrims with the team, and the occasional variety night.",
