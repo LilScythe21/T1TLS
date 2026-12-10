@@ -207,6 +207,11 @@ const { brand } = site;
       // settle immediately and hit their generation guard instead of hanging.
       pendingWaits.forEach((resolve) => resolve());
       pendingWaits = [];
+      // The page reveal animates <main> from an inline opacity 0 with a
+      // forwards fill; canceling that animation also removes the fill, so the
+      // inline value must be cleared first or the page stays invisible.
+      const main = document.querySelector<HTMLElement>("main");
+      if (main) main.style.opacity = "";
     }
 
     function lock() {
