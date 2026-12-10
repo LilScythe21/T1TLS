@@ -18,9 +18,6 @@ const updates = defineCollection({
     category: z.string().min(2).max(40).optional(),
     cover: z.string().optional(),
     draft: z.boolean().default(false),
-    status: z
-      .enum(["draft", "review", "approved", "published", "archived", "rejected"])
-      .default("published"),
   }),
 });
 

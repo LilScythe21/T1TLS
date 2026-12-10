@@ -5,7 +5,7 @@ import { site } from "@config";
 export async function GET(context) {
   const now = new Date();
   const updates = (await getCollection("updates"))
-    .filter((u) => !u.data.draft && u.data.status === "published" && u.data.pubDate <= now)
+    .filter((u) => !u.data.draft && u.data.pubDate <= now)
     .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
   return rss({
