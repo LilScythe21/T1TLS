@@ -33,8 +33,8 @@ export const site = {
     highlights: true,
     setup: true,
     about: true,
-    community: true,
-    contact: true,
+    community: false,
+    contact: false,
   },
 } as const;
 
