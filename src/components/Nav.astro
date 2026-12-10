@@ -46,7 +46,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     <button
       id="menu-toggle"
       type="button"
-      class="flex h-10 w-10 items-center justify-center rounded-md border border-line text-paper transition-colors hover:border-vermillion/60 hover:text-vermillion md:hidden"
+      class="flex h-11 w-11 items-center justify-center rounded-md border border-line text-paper transition-colors hover:border-vermillion/60 hover:text-vermillion md:hidden"
       aria-expanded="false"
       aria-controls="mobile-menu"
       aria-label="Open menu"
@@ -100,6 +100,14 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     const iconOpen = toggle.querySelector<HTMLElement>(".icon-open");
     const iconClose = toggle.querySelector<HTMLElement>(".icon-close");
     menu.classList.toggle("hidden", !open);
+    if (open) {
+      menu.classList.remove("menu-anim");
+      // Restart the entrance animation even on rapid reopen.
+      void (menu as HTMLElement).offsetWidth;
+      menu.classList.add("menu-anim");
+    } else {
+      menu.classList.remove("menu-anim");
+    }
     iconOpen?.classList.toggle("hidden", open);
     iconClose?.classList.toggle("hidden", !open);
     toggle.setAttribute("aria-expanded", String(open));
@@ -122,6 +130,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
   }
 
   initMenu();
+  document.addEventListener("astro:after-swap", initMenu);
   document.addEventListener("astro:page-load", initMenu);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setMenu(false);

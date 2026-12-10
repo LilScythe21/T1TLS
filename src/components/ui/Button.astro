@@ -11,7 +11,7 @@ interface Props {
 const { href, variant = "primary", size = "md", class: className = "" } = Astro.props;
 
 const base =
-  "group/btn inline-flex items-center justify-center gap-2 rounded-pill font-semibold tracking-wide transition-all duration-300 select-none";
+  "group/btn inline-flex items-center justify-center gap-2 rounded-pill font-semibold tracking-wide transition duration-300 select-none";
 
 const sizes: Record<string, string> = {
   md: "px-5 py-2.5 text-sm",
