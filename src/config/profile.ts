@@ -36,7 +36,7 @@ export const profile = {
   ],
   /** Placeholder values — replace with real details. */
   contact: {
-    email: "hello@t1tls.example",
+    email: "ryn20@tuta.io",
     responseTime: "Usually replies within 1–2 days",
     businessNote:
       "For sponsorships, collabs and tournament invites, use the email above with a short brief.",
