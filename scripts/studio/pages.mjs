@@ -68,6 +68,11 @@ export const WIDGET_TITLES = {
   backups: "Backups",
 };
 
+function builtPagesCount() {
+  if (!existsSync(DIST)) return 0;
+  return readdirSync(DIST).filter((f) => f.endsWith(".html")).length;
+}
+
 function contentStats() {
   const updates = readUpdates();
   const collections = readCollections();
@@ -123,7 +128,7 @@ export function dashboardBody() {
 
   const bodies = {
     overview: () =>
-      `<div class="stats">${stat(updates.filter((u) => updateStatus(u) === "published").length, "Published updates")}${stat(counts.draft + counts.review, "Drafts & in review")}${stat(counts.scheduled, "Scheduled")}${stat(collections.length, "Collections")}${stat(entries, "Collection entries")}${stat(readdirSync(DIST).filter((f) => f.endsWith(".html")).length, "Built pages")}</div>`,
+      `<div class="stats">${stat(updates.filter((u) => updateStatus(u) === "published").length, "Published updates")}${stat(counts.draft + counts.review, "Drafts & in review")}${stat(counts.scheduled, "Scheduled")}${stat(collections.length, "Collections")}${stat(entries, "Collection entries")}${stat(builtPagesCount(), "Built pages")}</div>`,
     system: () =>
       table(
         ["Item", "Value"],
