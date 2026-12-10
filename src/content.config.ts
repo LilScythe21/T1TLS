@@ -5,8 +5,8 @@ import { glob } from "astro/loaders";
  * Creator content model.
  *
  * Updates are Markdown files, curated collections are JSON files — both live
- * in the repository, are edited through the Content Studio (`npm run studio`)
- * and become static pages at build time. Filenames are the public slugs.
+ * in the repository and become static pages at build time. Filenames are the
+ * public slugs.
  */
 
 const updates = defineCollection({
