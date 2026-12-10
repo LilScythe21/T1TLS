@@ -1,0 +1,38 @@
+---
+interface Props {
+  kind: "update" | "collection" | "entry";
+  id: string;
+  title: string;
+  url: string;
+  size?: "sm" | "md";
+}
+
+const { kind, id, title, url, size = "md" } = Astro.props;
+---
+
+<button
+  type="button"
+  data-fav
+  data-fav-kind={kind}
+  data-fav-id={id}
+  data-fav-title={title}
+  data-fav-url={url}
+  aria-pressed="false"
+  aria-label={`Save ${title} to favorites`}
+  class:list={["fav-btn", size === "sm" && "fav-btn-sm"]}
+>
+  <svg
+    class="fav-heart"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+  >
+    <path
+      d="M12 20.5S4 15.2 4 9.6C4 6.9 6.1 5 8.5 5c1.5 0 2.8.8 3.5 2 .7-1.2 2-2 3.5-2C17.9 5 20 6.9 20 9.6c0 5.6-8 10.9-8 10.9Z"
+    ></path>
+  </svg>
+</button>

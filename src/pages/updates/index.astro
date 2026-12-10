@@ -1,0 +1,96 @@
+---
+import Base from "@layouts/Base.astro";
+import { getCollection } from "astro:content";
+import { site } from "@config";
+import UpdateCard from "@components/updates/UpdateCard.astro";
+
+const now = new Date();
+const all = await getCollection("updates");
+const published = all
+  .filter((u) => !u.data.draft && u.data.pubDate <= now)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const categories = [...new Set(published.map((u) => u.data.category).filter(Boolean))];
+---
+
+<Base
+  title="Updates"
+  description={`News, announcements and progress notes from ${site.brand.title}.`}
+  ogImage={published.length > 0 ? `/og/updates/${published[0].id}.png` : undefined}
+>
+  <section class="relative overflow-hidden bg-noise">
+    <div class="bg-grid absolute inset-0" aria-hidden="true"></div>
+    <div class="shell relative py-16 md:py-20">
+      <p class="eyebrow">Updates <span class="mx-2 text-line" aria-hidden="true">/</span> 更新</p>
+      <h1 class="font-display mt-4 text-4xl font-semibold text-paper sm:text-5xl">
+        Creator updates<span class="text-vermillion" aria-hidden="true">.</span>
+      </h1>
+      <p class="mt-4 max-w-xl text-mist">
+        Announcements, project notes and progress reports — newest first.
+      </p>
+
+      {
+        categories.length > 0 && (
+          <div
+            class="feed-filter mt-8 flex flex-wrap gap-2"
+            role="group"
+            aria-label="Filter by category"
+          >
+            <button type="button" class="feed-filter-btn is-active" data-filter="all">
+              All
+            </button>
+            {categories.map((category) => (
+              <button type="button" class="feed-filter-btn" data-filter={category}>
+                {category}
+              </button>
+            ))}
+          </div>
+        )
+      }
+
+      {
+        published.length === 0 ? (
+          <div class="feed-empty mt-12 rounded-card border border-line-soft bg-coal/60 p-10 text-center">
+            <p class="font-display text-xl text-paper">Nothing published yet</p>
+            <p class="mx-auto mt-2 max-w-sm text-sm text-faint">
+              Updates will appear here as soon as they are published — check back soon.
+            </p>
+            <p
+              lang="ja"
+              class="mt-4 font-display text-sm tracking-[0.3em] text-faint"
+              aria-hidden="true"
+            >
+              準備中
+            </p>
+          </div>
+        ) : (
+          <ul id="updates-feed" class="mt-10 grid gap-4 md:grid-cols-2">
+            {published.map((update) => (
+              <li class="feed-item" data-category={update.data.category ?? ""}>
+                <UpdateCard update={update} />
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </section>
+</Base>
+
+<script>
+  import "@scripts/favorites";
+
+  const filterBar = document.querySelector(".feed-filter");
+  filterBar?.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    const btn = event.target.closest<HTMLButtonElement>("[data-filter]");
+    if (!btn) return;
+    for (const b of filterBar.querySelectorAll("[data-filter]")) b.classList.remove("is-active");
+    btn.classList.add("is-active");
+    const filter = btn.dataset.filter;
+    for (const item of document.querySelectorAll<HTMLElement>(".feed-item")) {
+      const match = filter === "all" || item.dataset.category === filter;
+      item.toggleAttribute("hidden", !match);
+    }
+  });
+</script>

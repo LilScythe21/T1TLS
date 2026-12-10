@@ -15,18 +15,20 @@ No frameworks, no analytics, no backend.
 
 ## Commands
 
-| Command           | Action                                      |
-| ----------------- | ------------------------------------------- |
-| `npm install`     | Install dependencies                        |
-| `npm run dev`     | Start local dev server at `localhost:4321`  |
-| `npm run build`   | Production build to `./dist/`               |
-| `npm run preview` | Preview the production build locally        |
-| `npm run check`   | Type-check all `.astro`/`.ts` files         |
-| `npm run lint`    | Prettier check                              |
-| `npm run format`  | Prettier write                              |
-| `npm run assets`  | Regenerate `public/og.png` + touch icon     |
-| `npm run fonts`   | Regenerate `src/styles/fonts.generated.css` |
-| `npm run budgets` | Enforce performance budgets over `dist/`    |
+| Command           | Action                                              |
+| ----------------- | --------------------------------------------------- |
+| `npm install`     | Install dependencies                                |
+| `npm run dev`     | Start local dev server at `localhost:4321`          |
+| `npm run build`   | Production build to `./dist/`                       |
+| `npm run preview` | Preview the production build locally                |
+| `npm run check`   | Type-check all `.astro`/`.ts` files                 |
+| `npm run lint`    | Prettier check                                      |
+| `npm run format`  | Prettier write                                      |
+| `npm run assets`  | Regenerate `public/og.png` + touch icon             |
+| `npm run fonts`   | Regenerate `src/styles/fonts.generated.css`         |
+| `npm run budgets` | Enforce performance budgets over `dist/`            |
+| `npm run og`      | Regenerate per-page social previews into `dist/og/` |
+| `npm run studio`  | Open the private Content Studio (see below)         |
 
 ## Editing your content
 
@@ -105,11 +107,60 @@ Other performance measures:
 - `public/_headers` ships immutable caching for hashed `/_astro/*` output and
   security headers (Cloudflare Pages / Netlify compatible).
 
+## Creator platform
+
+### Updates feed
+
+`src/content/updates/*.md` — one Markdown file per update, filename = slug
+(`/updates/<slug>`). Frontmatter: `title`, `description` (10–300 chars, used for
+SEO and previews), `pubDate`, optional `category` and `cover`, and `draft: true`
+to keep a post private. Posts with a future `pubDate` are scheduled — they go
+public automatically at the first build after that moment. Published posts are
+listed on `/updates`, exposed as RSS at `/rss.xml`, and excluded from sitemap
+while private.
+
+### Curated collections
+
+`src/content/collections/*.json` — one file per collection, filename = slug
+(`/collections/<slug>`). Shape: `title`, `description`, `visibility`
+(`published`/`draft`), and ordered `entries` (`id`, `title`, `url`,
+`description?`, `active`). Only `http(s)` URLs are accepted.
+
+### Favorites
+
+Visitors can save updates, collections and collection links with the heart
+button. Stored only in their browser (`localStorage`, versioned schema,
+validated on read) — no accounts, no tracking, nothing is sent to the server.
+Saved items appear on `/favorites`.
+
+### Social previews
+
+Every published update and collection gets its own 1200×630 PNG preview,
+generated at build time from the actual content into `dist/og/`. Pages without
+one fall back to the default `public/og.png` card.
+
+### Content Studio
+
+```bash
+npm run studio
+```
+
+A private administration interface for the content above: dashboard, updates
+editor (draft/publish/schedule), collections editor (entries, visibility),
+preview of the built site, and a Publish action that commits and pushes content
+so the hosting rebuild picks it up.
+
+The studio binds to `127.0.0.1` only and is protected by a random session token
+printed in the terminal (stored in `.studio/`, git-ignored). It never runs on
+and is never reachable from the public website; credentials live only on your
+machine.
+
 ## Structure
 
 ```
 src/
-├── config/        # ← all site content lives here
+├── config/        # ← static site content lives here
+├── content/       # ← studio-managed content: updates (md) + collections (json)
 ├── components/
 │   ├── icons/     # PlatformIcon (simple-icons), UiIcon (in-house set)
 │   ├── links/     # social link cards
@@ -117,9 +168,13 @@ src/
 │   ├── projects/  # project cards
 │   ├── setup/     # setup groups
 │   ├── ui/        # buttons, headings, avatar, page header
+│   ├── updates/   # update cards
+│   ├── collections/ # collection cards
 │   └── home/      # hero
 ├── layouts/       # Base.astro — <head>, SEO, reveal script
-├── pages/         # /, /portfolio, /setup, /projects, /contact, 404
+├── pages/         # /, /portfolio, /setup, /projects, /updates, /collections,
+│                  # /favorites, /contact, /rss.xml, 404, 500
+├── scripts/       # favorites.ts, recovery.ts — client-side modules
 ├── styles/        # Tailwind theme + design system
 └── utils/         # link helpers
 ```
