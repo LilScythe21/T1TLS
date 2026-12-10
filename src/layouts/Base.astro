@@ -4,14 +4,16 @@ import "@styles/global.css";
 import Nav from "@components/Nav.astro";
 import Footer from "@components/Footer.astro";
 import BrandIntro from "@components/brand/BrandIntro.astro";
+import SystemLayer from "@components/system/SystemLayer.astro";
 import { site } from "@config";
 
 interface Props {
   title?: string;
   description?: string;
+  noindex?: boolean;
 }
 
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, noindex = false } = Astro.props;
 const pageTitle = title ? site.titleTemplate.replace("%s", title) : site.title;
 
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", site.url);
@@ -27,6 +29,7 @@ const ogImage = new URL("/og.png", site.url);
     <ClientRouter />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
     <link rel="icon" type="image/png" sizes="48x48" href="/brand/icon-ls21-48.png" />
@@ -74,6 +77,12 @@ const ogImage = new URL("/og.png", site.url);
 
     <Footer />
     <BrandIntro />
+    <SystemLayer />
+
+    <div id="pwa-update" class="pwa-toast" role="status" hidden>
+      <span class="text-sm text-mist">New version ready</span>
+      <button id="pwa-reload" type="button" class="pwa-toast-btn">Refresh</button>
+    </div>
 
     <script is:inline>
       setTimeout(function () {
@@ -165,15 +174,6 @@ const ogImage = new URL("/og.png", site.url);
             });
         });
       }
-
-      // --- Offline indicator -------------------------------------------------
-      const offlinePill = document.getElementById("pwa-offline");
-      function syncOnline() {
-        offlinePill?.toggleAttribute("hidden", navigator.onLine);
-      }
-      window.addEventListener("online", syncOnline);
-      window.addEventListener("offline", syncOnline);
-      syncOnline();
 
       // --- Install experience ------------------------------------------------
       const installBtn = document.getElementById("install-btn");

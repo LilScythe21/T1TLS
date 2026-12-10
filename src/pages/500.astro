@@ -1,0 +1,84 @@
+---
+import Base from "@layouts/Base.astro";
+import Button from "@components/ui/Button.astro";
+---
+
+<Base
+  title="Something went wrong"
+  description="An unexpected error occurred. Please try again."
+  noindex
+>
+  <section class="relative overflow-hidden bg-noise">
+    <div class="bg-grid absolute inset-0" aria-hidden="true"></div>
+    <div
+      class="shell relative flex min-h-[60vh] flex-col items-center justify-center py-24 text-center"
+    >
+      <p class="eyebrow animate-rise" style="animation-delay: 40ms">
+        Error 500 <span class="mx-2 text-line" aria-hidden="true">/</span>
+        <span lang="ja" class="font-display tracking-[0.3em]" aria-hidden="true">エラー</span>
+      </p>
+      <h1
+        class="font-display mt-6 animate-rise text-5xl font-semibold text-balance text-paper sm:text-6xl"
+        style="animation-delay: 120ms"
+      >
+        Something went <span class="text-vermillion">wrong</span>
+      </h1>
+      <p class="mt-4 max-w-md animate-rise text-mist" style="animation-delay: 200ms">
+        An unexpected server error occurred. Please try again.
+      </p>
+
+      <div
+        class="mt-8 flex animate-rise flex-wrap items-center justify-center gap-3"
+        style="animation-delay: 280ms"
+      >
+        <Button href="/" variant="primary" size="lg">Return home</Button>
+        <a
+          href="/"
+          id="retry-page"
+          class="text-sm font-semibold text-mist transition-colors hover:text-paper"
+        >
+          Retry
+        </a>
+      </div>
+
+      <button
+        type="button"
+        id="copy-error-ref"
+        class="mt-10 animate-rise text-xs text-faint transition-colors hover:text-paper"
+        style="animation-delay: 360ms"
+      >
+        Copy error reference <span data-err-ref class="font-mono">—</span>
+      </button>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const refButton = document.getElementById("copy-error-ref");
+  const refLabel = refButton?.querySelector("[data-err-ref]");
+
+  function currentRef(): string {
+    return window.__T1TLS_ERROR?.ref ?? "T1-NONE";
+  }
+
+  if (refLabel) refLabel.textContent = currentRef();
+
+  refButton?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(
+        `T1TLS error reference: ${currentRef()}\nPage: ${location.href}\nTime: ${new Date().toISOString()}`,
+      );
+      if (refLabel) refLabel.textContent = "copied ✓";
+      setTimeout(() => {
+        if (refLabel) refLabel.textContent = currentRef();
+      }, 2000);
+    } catch {
+      if (refLabel) refLabel.textContent = currentRef();
+    }
+  });
+
+  document.getElementById("retry-page")?.addEventListener("click", (event) => {
+    event.preventDefault();
+    location.reload();
+  });
+</script>
