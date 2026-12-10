@@ -13,7 +13,8 @@ export type IconKey =
   | "arrow-right"
   | "arrow-up-right"
   | "mail"
-  | "pin";
+  | "pin"
+  | "download";
 
 export type UiIconKey = Exclude<IconKey, PlatformKey>;
 

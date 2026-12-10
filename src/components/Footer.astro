@@ -1,4 +1,5 @@
 ---
+import UiIcon from "@components/icons/UiIcon.astro";
 import { site } from "@config";
 
 const year = new Date().getFullYear();
@@ -33,6 +34,37 @@ const year = new Date().getFullYear();
       }
     </nav>
 
-    <p class="text-xs text-faint">© {year} {site.copyright}</p>
+    <div class="relative flex items-center gap-3">
+      <button
+        id="install-btn"
+        type="button"
+        class="install-pill"
+        hidden
+        aria-haspopup="dialog"
+        aria-label="Install T1TLS as an app"
+      >
+        <UiIcon name="download" class="h-3.5 w-3.5" />
+        <span>Install app</span>
+        <span
+          id="install-dismiss"
+          role="button"
+          tabindex="-1"
+          aria-label="Dismiss install suggestion"
+          class="ml-0.5 rounded-pill px-1 text-faint transition-colors hover:text-paper"
+        >
+          ×
+        </span>
+      </button>
+      <div
+        id="install-hint"
+        class="install-hint"
+        role="dialog"
+        aria-label="Install instructions"
+        hidden
+      >
+        In Safari: tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
+      </div>
+      <p class="text-xs text-faint">© {year} {site.copyright}</p>
+    </div>
   </div>
 </footer>

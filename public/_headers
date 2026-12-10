@@ -13,6 +13,13 @@
 /favicon.ico
   Cache-Control: public, max-age=86400
 
+# The service worker and manifest must always revalidate so updates are
+# detected on the next visit instead of being served stale for a week.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+
 /brand/*
   Cache-Control: public, max-age=604800
 

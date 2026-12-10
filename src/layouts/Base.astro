@@ -33,8 +33,13 @@ const ogImage = new URL("/og.png", site.url);
     <link rel="icon" type="image/png" sizes="32x32" href="/brand/icon-ls21-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/brand/icon-ls21-16.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#000000" />
     <meta name="color-scheme" content="dark" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+    <meta name="apple-mobile-web-app-title" content="T1TLS" />
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />
@@ -116,6 +121,120 @@ const ogImage = new URL("/og.png", site.url);
       });
       document.addEventListener("astro:page-load", initReveals);
       initReveals();
+    </script>
+
+    <script>
+      // --- Service worker lifecycle ----------------------------------------
+      // Reload only after the visitor accepts the update toast; never while
+      // they are interacting with the site.
+      let refreshing = false;
+      navigator.serviceWorker?.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      document.getElementById("pwa-reload")?.addEventListener("click", () => {
+        navigator.serviceWorker.controller?.postMessage("SKIP_WAITING");
+      });
+
+      function notifyUpdate() {
+        document.getElementById("pwa-update")?.removeAttribute("hidden");
+      }
+
+      if (import.meta.env.PROD && "serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("/sw.js")
+            .then((registration) => {
+              if (registration.waiting && navigator.serviceWorker.controller) {
+                notifyUpdate();
+              }
+              registration.addEventListener("updatefound", () => {
+                const installing = registration.installing;
+                if (!installing) return;
+                installing.addEventListener("statechange", () => {
+                  if (installing.state === "installed" && navigator.serviceWorker.controller) {
+                    notifyUpdate();
+                  }
+                });
+              });
+            })
+            .catch(() => {
+              /* registration retries on the next visit */
+            });
+        });
+      }
+
+      // --- Offline indicator -------------------------------------------------
+      const offlinePill = document.getElementById("pwa-offline");
+      function syncOnline() {
+        offlinePill?.toggleAttribute("hidden", navigator.onLine);
+      }
+      window.addEventListener("online", syncOnline);
+      window.addEventListener("offline", syncOnline);
+      syncOnline();
+
+      // --- Install experience ------------------------------------------------
+      const installBtn = document.getElementById("install-btn");
+      const installHint = document.getElementById("install-hint");
+      const nav = navigator as Navigator & {
+        standalone?: boolean;
+        platform?: string;
+      };
+      const standalone =
+        window.matchMedia("(display-mode: standalone)").matches || nav.standalone === true;
+      const isIos =
+        /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+        (nav.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      let deferredPrompt: Event | null = null;
+
+      function showInstall() {
+        if (
+          !installBtn ||
+          standalone ||
+          sessionStorage.getItem("t1tls-install-dismissed") === "1"
+        ) {
+          return;
+        }
+        installBtn.removeAttribute("hidden");
+      }
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredPrompt = event;
+        showInstall();
+      });
+
+      window.addEventListener("appinstalled", () => {
+        deferredPrompt = null;
+        installBtn?.setAttribute("hidden", "");
+        installHint?.setAttribute("hidden", "");
+      });
+
+      // Safari on iPhone/iPad has no beforeinstallprompt — offer the
+      // Share → Add to Home Screen instructions instead of nothing.
+      if (isIos && !standalone) showInstall();
+
+      installBtn?.addEventListener("click", async (event) => {
+        if (event.target instanceof Element && event.target.closest("#install-dismiss")) {
+          sessionStorage.setItem("t1tls-install-dismissed", "1");
+          installBtn.setAttribute("hidden", "");
+          return;
+        }
+        if (deferredPrompt) {
+          const prompt = deferredPrompt as Event & {
+            prompt: () => Promise<void>;
+            userChoice: Promise<{ outcome: string }>;
+          };
+          prompt.prompt();
+          const { outcome } = await prompt.userChoice;
+          deferredPrompt = null;
+          if (outcome === "accepted") installBtn.setAttribute("hidden", "");
+          return;
+        }
+        installHint?.toggleAttribute("hidden");
+      });
     </script>
   </body>
 </html>

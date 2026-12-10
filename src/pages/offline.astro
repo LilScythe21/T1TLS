@@ -1,0 +1,31 @@
+---
+import Base from "@layouts/Base.astro";
+import Button from "@components/ui/Button.astro";
+---
+
+<Base title="Offline" description="T1TLS is offline — cached content is still available.">
+  <section class="relative overflow-hidden bg-noise">
+    <div class="bg-grid absolute inset-0" aria-hidden="true"></div>
+    <div
+      class="shell relative flex min-h-[60vh] flex-col items-center justify-center py-24 text-center"
+    >
+      <p class="eyebrow animate-rise" style="animation-delay: 40ms">
+        Offline <span class="mx-2 text-line" aria-hidden="true">/</span>
+        <span lang="ja" class="font-display tracking-[0.3em]" aria-hidden="true">オフライン</span>
+      </p>
+      <h1
+        class="font-display mt-6 animate-rise text-5xl font-semibold text-paper sm:text-6xl"
+        style="animation-delay: 120ms"
+      >
+        No connection<span class="text-vermillion" aria-hidden="true">.</span>
+      </h1>
+      <p class="mt-4 max-w-md animate-rise text-mist" style="animation-delay: 200ms">
+        This page has not been cached yet. Pages you visited before are still available, and
+        everything here works again once you are back online.
+      </p>
+      <div class="mt-8 animate-rise" style="animation-delay: 280ms">
+        <Button href="/" variant="primary" size="lg">Back to home</Button>
+      </div>
+    </div>
+  </section>
+</Base>
