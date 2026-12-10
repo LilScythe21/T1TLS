@@ -162,14 +162,39 @@ const ogImage = new URL(ogImagePath ?? "/og.png", site.url);
       // Delegated on document: the toast DOM is swapped by view transitions,
       // so a listener bound once to the initial button would be lost after
       // the first client-side navigation.
+      let updateRequested = false;
+      let updateFallback = 0;
+
+      function resetUpdateButton() {
+        updateRequested = false;
+        window.clearTimeout(updateFallback);
+        const button = document.getElementById("pwa-reload");
+        if (button) button.textContent = "Refresh";
+      }
+
       document.addEventListener("click", (event) => {
         const button = (event.target as HTMLElement | null)?.closest("#pwa-reload");
-        if (!button) return;
+        if (!button || updateRequested) return;
+        if (!navigator.serviceWorker.controller) return;
+        updateRequested = true;
         button.textContent = "Updating…";
-        navigator.serviceWorker.controller?.postMessage("SKIP_WAITING");
+        try {
+          navigator.serviceWorker.controller.postMessage("SKIP_WAITING");
+        } catch {
+          resetUpdateButton();
+          return;
+        }
+        // Activation can fail silently; restore the button so the visitor
+        // can retry instead of staring at a stuck "Updating…" label.
+        window.clearTimeout(updateFallback);
+        updateFallback = window.setTimeout(resetUpdateButton, 10000);
       });
 
-      document.addEventListener("astro:page-load", syncUpdateToast);
+      document.addEventListener("astro:page-load", () => {
+        updateRequested = false;
+        window.clearTimeout(updateFallback);
+        syncUpdateToast();
+      });
 
       if (import.meta.env.PROD && "serviceWorker" in navigator) {
         window.addEventListener("load", () => {
