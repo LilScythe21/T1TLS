@@ -14,7 +14,7 @@ export const setup: SetupCategory[] = [
       { label: "CPU", value: "Intel Core i5-10400F" },
       { label: "GPU", value: "NVIDIA GeForce RTX 2080 8GB" },
       { label: "Memory", value: "16GB RAM" },
-      { label: "Storage", value: "Add SSD / NVMe", note: "placeholder" },
+      { label: "Storage", value: "512GB NVMe + 256GB SATA" },
       { label: "Case", value: "XPG VALOR MESH" },
       { label: "CPU cooling", value: "Fox Spirit AIO 240" },
     ],
@@ -26,7 +26,8 @@ export const setup: SetupCategory[] = [
     specs: [
       { label: "Keyboard", value: "MADLIONS MAD60HE" },
       { label: "Mouse", value: "Endgame Gear OP1 8K V2" },
-      { label: "Mousepad", value: "Hitscan Hyperlight X" },
+      { label: "Second mouse", value: "Hitscan Hyperlight X" },
+      { label: "Mousepad", value: "Aeperion Chrysolite" },
       { label: "Controller", value: "PlayStation 5 DualSense Controller" },
     ],
   },
@@ -48,7 +49,6 @@ export const setup: SetupCategory[] = [
       { label: "Headset", value: "Sony INZONE H9 II" },
       { label: "Microphone", value: "Add microphone", note: "placeholder" },
       { label: "Interface / mixer", value: "Add interface", note: "placeholder" },
-      { label: "Accessories", value: "Aeperion Chrysolite" },
     ],
   },
   {
