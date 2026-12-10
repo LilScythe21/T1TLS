@@ -315,11 +315,6 @@
     }
   }
 
-  /* Skip a replayed intro in the same session (set before first paint). */
-  .brand-skip-intro #brand-overlay[data-phase="intro"] {
-    display: none;
-  }
-
   /* No-JS fallback: pure-CSS intro that hides itself when finished. */
   @keyframes brand-rise {
     to {

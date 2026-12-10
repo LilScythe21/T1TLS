@@ -51,11 +51,6 @@ const ogImage = new URL("/og.png", site.url);
 
     <script is:inline>
       document.documentElement.classList.add("js");
-      try {
-        if (sessionStorage.getItem("t1tls-intro") === "1") {
-          document.documentElement.classList.add("brand-skip-intro");
-        }
-      } catch {}
     </script>
   </head>
   <body class="relative flex min-h-screen flex-col overflow-x-hidden">

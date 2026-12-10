@@ -97,8 +97,10 @@ src/
 ## Signature intro & page transitions
 
 The site has a cinematic brand sequence — **"Twenty1 The Last Berserk" / 最後の狂戦士** —
-that plays as a full-screen intro on first visit and replays (shorter) between
-page navigations. It is built into the site architecture (no separate intro page):
+that plays as a full-screen intro on every fresh site opening (new tab, URL
+entry, reload, direct page URL) and uses a shorter cinematic transition between
+page navigations. It is built into the site architecture (no separate intro
+page, no skip flags or stored visit state):
 
 - **Astro `<ClientRouter />`** handles client-side navigation (no full reloads,
   correct back/forward history, direct URLs work).
@@ -113,9 +115,10 @@ page navigations. It is built into the site architecture (no separate intro page
   size, device memory, CPU cores, connection quality (Save-Data / 2G) and a one-shot
   frame-rate sample during the first transition; slow sessions are downgraded
   automatically for the rest of the visit.
-- **Adaptive contexts**: first visit plays the full signature intro (~2.5 s);
-  internal navigation uses a shorter sequence; rapid repeated navigation and
-  back/forward get compressed timings (~60 %) with the latest destination winning.
+- **Adaptive contexts**: every fresh opening/reload plays the full signature
+  intro (~2.5 s); internal navigation uses a shorter sequence; rapid repeated
+  navigation and back/forward get compressed timings (~60 %) with the latest
+  destination winning.
 - **Content-aware reveals**: the destination's entrance is chosen per route —
   homepage lifts in cinematically, portfolio/projects/setup get restrained
   staggered card reveals (max 6 items), everything else a consistent fade.
