@@ -175,11 +175,16 @@ const ogImage = new URL(ogImagePath ?? "/og.png", site.url);
       document.addEventListener("click", (event) => {
         const button = (event.target as HTMLElement | null)?.closest("#pwa-reload");
         if (!button || updateRequested) return;
-        if (!navigator.serviceWorker.controller) return;
+        // The message must go to the WAITING worker: skipWaiting() on the
+        // already-active controller is a no-op, so the update never activated
+        // and the button appeared dead. registration.waiting is the worker
+        // that can move to active and fire controllerchange.
+        const waiting = swRegistration?.waiting;
+        if (!waiting) return;
         updateRequested = true;
         button.textContent = "Updating…";
         try {
-          navigator.serviceWorker.controller.postMessage("SKIP_WAITING");
+          waiting.postMessage("SKIP_WAITING");
         } catch {
           resetUpdateButton();
           return;
