@@ -1,0 +1,131 @@
+---
+/**
+ * Site-wide error & recovery layer: global error toast, connectivity pill
+ * and the Report a Problem dialog. Rendered once from Base.astro; behavior
+ * lives in src/scripts/recovery.ts.
+ */
+import UiIcon from "@components/icons/UiIcon.astro";
+import { profile } from "@config";
+
+const reportEmail = profile.contact.email;
+---
+
+<div id="system-layer" data-report-email={reportEmail} class="contents">
+  <div id="err-toast" class="err-toast" role="alert" hidden>
+    <div class="err-toast-body">
+      <p class="text-sm font-semibold text-paper">Something went wrong</p>
+      <p class="mt-0.5 text-xs text-faint">
+        Reference <span data-err-ref class="font-mono">—</span>
+      </p>
+    </div>
+    <div class="err-toast-actions">
+      <button type="button" data-open-report class="err-toast-btn">Report</button>
+      <button type="button" data-err-reload class="err-toast-btn">Retry</button>
+    </div>
+  </div>
+
+  <div id="conn-pill" class="conn-pill" role="status" data-state="offline" hidden>
+    <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-vermillion" aria-hidden="true"></span>
+    <span class="truncate">
+      <strong class="font-semibold text-paper">Connection lost</strong>
+      <span class="text-faint">— some features may be unavailable</span>
+    </span>
+    <span lang="ja" class="hidden text-faint sm:inline" aria-hidden="true">オフライン</span>
+    <span class="conn-pill-actions">
+      <button type="button" id="conn-retry" class="conn-pill-btn">Retry</button>
+      <button
+        type="button"
+        id="conn-dismiss"
+        class="conn-pill-btn"
+        aria-label="Dismiss offline notice">×</button
+      >
+    </span>
+  </div>
+
+  <dialog id="report-dialog" class="report-dialog" aria-labelledby="report-title">
+    <form id="report-form" method="dialog" novalidate>
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="report-title" class="font-display text-lg font-semibold text-paper">
+            Report a problem
+          </h2>
+          <p class="mt-1 text-xs text-faint">
+            Goes to the site owner — nothing is sent automatically.
+          </p>
+        </div>
+        <button type="button" class="report-close" aria-label="Close dialog" data-report-close>
+          ×
+        </button>
+      </div>
+
+      <p id="report-meta" class="report-meta" hidden></p>
+
+      <label class="report-label" for="report-category">Category</label>
+      <select id="report-category" class="report-input">
+        <option>Visual glitch</option>
+        <option>Navigation problem</option>
+        <option>Broken functionality</option>
+        <option>Loading problem</option>
+        <option>Mobile layout issue</option>
+        <option selected>Other</option>
+      </select>
+
+      <label class="report-label" for="report-description">What happened?</label>
+      <textarea
+        id="report-description"
+        class="report-input"
+        rows="3"
+        required
+        minlength="10"
+        placeholder="Describe the problem — what did you expect, what happened instead?"></textarea>
+
+      <label class="report-label" for="report-details"
+        >Additional details <span class="text-faint">(optional)</span></label
+      >
+      <textarea
+        id="report-details"
+        class="report-input"
+        rows="2"
+        placeholder="Steps to reproduce, browser, anything else useful."></textarea>
+
+      <label class="report-check">
+        <input id="report-diagnostics" type="checkbox" />
+        <span>
+          Include non-sensitive diagnostics
+          <span class="block text-faint"
+            >Page URL, browser, OS, screen size, time, error reference. Never passwords, cookies or
+            form contents.</span
+          >
+        </span>
+      </label>
+
+      <p id="report-feedback" class="report-feedback" role="status"></p>
+
+      <div class="report-actions">
+        <button type="button" id="report-copy" class="report-btn report-btn-primary">
+          <UiIcon name="download" class="h-4 w-4 -scale-x-100" />
+          Copy report
+        </button>
+        <button type="button" id="report-email" class="report-btn"> Send by email </button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
+<script>
+  import { initRecovery } from "@scripts/recovery";
+
+  const layer = document.getElementById("system-layer");
+  initRecovery(layer?.dataset.reportEmail ?? "");
+
+  document.getElementById("err-toast")?.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) return;
+    if (event.target.closest("[data-err-reload]")) window.location.reload();
+  });
+
+  document.getElementById("report-dialog")?.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest("[data-report-close]")) {
+      (event.target.closest("dialog") as HTMLDialogElement | null)?.close();
+    }
+  });
+</script>

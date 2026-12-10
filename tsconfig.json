@@ -12,6 +12,7 @@
       "@layouts/*": ["src/layouts/*"],
       "@styles/*": ["src/styles/*"],
       "@utils/*": ["src/utils/*"],
+      "@scripts/*": ["src/scripts/*"],
       "@assets/*": ["src/assets/*"]
     }
   }
