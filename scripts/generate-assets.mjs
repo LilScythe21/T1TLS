@@ -100,6 +100,48 @@ async function brandPngs() {
   console.log(
     `generated public/brand/avatar.jpg (400x400, ${(avatar.length / 1024).toFixed(1)} kB)`,
   );
+
+  await pwaIcons(icon);
+}
+
+/**
+ * PWA application icons generated from the LS21 icon source.
+ * `any` variants fill an 86% stage on solid black; `maskable` variants keep
+ * the artwork inside the 80% safe zone so launchers can crop freely.
+ */
+async function pwaIcons(icon) {
+  const { default: sharp } = await import("sharp");
+  const artwork = await sharp(icon).trim().toBuffer();
+
+  for (const size of [192, 512]) {
+    for (const purpose of ["any", "maskable"]) {
+      // Fit the wide LS21 mark inside a square stage. Maskable stays within
+      // the 80% safe-zone circle; `any` uses a slightly larger stage.
+      const box = Math.round(size * (purpose === "any" ? 0.92 : 0.8));
+      const art = await sharp(artwork)
+        .resize(box, box, { fit: "inside" })
+        .sharpen({ sigma: 1, m1: 0.5, m2: 2 })
+        .png()
+        .toBuffer();
+      const png = await sharp({
+        create: {
+          width: size,
+          height: size,
+          channels: 4,
+          background: { r: 0, g: 0, b: 0, alpha: 1 },
+        },
+      })
+        .composite([{ input: art, gravity: "centre" }])
+        .png({ compressionLevel: 9 })
+        .toBuffer();
+      const name =
+        purpose === "any"
+          ? `public/brand/icon-${size}.png`
+          : `public/brand/icon-maskable-${size}.png`;
+      await writeFile(name, png);
+    }
+  }
+  console.log(`generated public/brand/icon-{192,512}.png + icon-maskable-{192,512}.png`);
 }
 
 function buildIco(sizes, pngs) {

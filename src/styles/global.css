@@ -337,4 +337,108 @@
   .menu-anim {
     animation: menu-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
+
+  /* --- PWA: install pill, offline indicator, update toast ----------------- */
+
+  .install-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-paper);
+    transition:
+      border-color 0.3s ease,
+      color 0.3s ease;
+  }
+
+  .install-pill:hover {
+    border-color: color-mix(in oklab, var(--color-vermillion) 50%, var(--color-line));
+    color: var(--color-vermillion);
+  }
+
+  .install-hint {
+    position: absolute;
+    bottom: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 60;
+    width: 15rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-line-soft);
+    background-color: var(--color-raised);
+    padding: 0.75rem 1rem;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--color-mist);
+    box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  }
+
+  .install-hint strong {
+    color: var(--color-paper);
+  }
+
+  .offline-pill {
+    position: fixed;
+    bottom: 1rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    max-width: calc(100vw - 2rem);
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line-soft);
+    background-color: var(--color-raised);
+    padding: 0.375rem 0.875rem;
+    font-size: 0.75rem;
+    color: var(--color-mist);
+    box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  }
+
+  .pwa-toast {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-line-soft);
+    background-color: var(--color-raised);
+    padding: 0.5rem 0.625rem 0.5rem 0.875rem;
+    box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  }
+
+  .pwa-toast-btn {
+    border-radius: var(--radius-pill);
+    background-color: var(--color-vermillion);
+    padding: 0.25rem 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-paper);
+    transition: background-color 0.3s ease;
+  }
+
+  .pwa-toast-btn:hover {
+    background-color: var(--color-vermillion-deep);
+  }
+
+  @media (max-width: 480px) {
+    .offline-pill {
+      bottom: auto;
+      top: 4.5rem;
+    }
+
+    .pwa-toast {
+      left: 1rem;
+      right: 1rem;
+      justify-content: space-between;
+    }
+  }
 }
