@@ -211,6 +211,175 @@
       animation: none;
     }
   }
+
+  /* --- Brand intro / transition overlay -------------------------------- */
+
+  main {
+    transition: opacity 0.28s ease;
+  }
+
+  #brand-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-ink);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      opacity 0.65s ease,
+      visibility 0s linear 0.65s;
+  }
+
+  #brand-overlay::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  #brand-overlay[data-phase="intro"],
+  #brand-overlay[data-phase="dark"],
+  #brand-overlay[data-phase="reveal"] {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transition: opacity 0.25s ease;
+  }
+
+  #brand-overlay[data-phase="exit"] {
+    opacity: 0;
+    visibility: visible;
+    pointer-events: none;
+    transition: opacity 0.65s ease;
+  }
+
+  .brand-inner {
+    position: relative;
+    padding: 2rem;
+    text-align: center;
+  }
+
+  .brand-inner::before {
+    content: "";
+    position: absolute;
+    inset: -55% -30%;
+    background: radial-gradient(
+      circle,
+      color-mix(in oklab, var(--color-vermillion-deep) 9%, transparent),
+      transparent 60%
+    );
+    pointer-events: none;
+  }
+
+  .brand-title,
+  .brand-rule,
+  .brand-jp {
+    position: relative;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: none;
+  }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 6.5vw, 4.25rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    color: var(--color-paper);
+    text-wrap: balance;
+    max-width: 18ch;
+    margin-inline: auto;
+  }
+
+  .brand-rule {
+    display: block;
+    width: 4rem;
+    height: 1px;
+    margin: 1.25rem auto;
+    background: var(--color-vermillion);
+  }
+
+  .brand-jp {
+    font-family: var(--font-display);
+    font-size: clamp(1rem, 2.6vw, 1.5rem);
+    font-weight: 600;
+    letter-spacing: 0.55em;
+    margin-right: -0.55em;
+    color: var(--color-mist);
+  }
+
+  #brand-overlay[data-phase="reveal"] .brand-title {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.7s ease,
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  #brand-overlay[data-phase="reveal"] .brand-rule {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.6s ease 0.5s;
+  }
+
+  #brand-overlay[data-phase="reveal"] .brand-jp {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.5s ease 0.35s,
+      transform 0.5s ease 0.35s;
+  }
+
+  /* Skip a replayed intro in the same session (set before first paint). */
+  .brand-skip-intro #brand-overlay[data-phase="intro"] {
+    display: none;
+  }
+
+  /* No-JS fallback: pure-CSS intro that hides itself when finished. */
+  @keyframes brand-rise {
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes brand-overlay-out {
+    to {
+      opacity: 0;
+      visibility: hidden;
+    }
+  }
+
+  html:not(.js) #brand-overlay[data-phase="intro"] {
+    opacity: 1;
+    visibility: visible;
+    animation: brand-overlay-out 0.7s ease 2.2s forwards;
+  }
+
+  html:not(.js) #brand-overlay .brand-title {
+    animation: brand-rise 0.7s ease 0.3s forwards;
+  }
+
+  html:not(.js) #brand-overlay .brand-rule {
+    animation: brand-rise 0.6s ease 1s forwards;
+  }
+
+  html:not(.js) #brand-overlay .brand-jp {
+    animation: brand-rise 0.5s ease 1.05s forwards;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #brand-overlay {
+      display: none !important;
+    }
+  }
 }
 
 @layer utilities {

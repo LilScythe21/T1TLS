@@ -1,10 +1,12 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import "@fontsource/zen-kaku-gothic-new/400.css";
 import "@fontsource/zen-kaku-gothic-new/700.css";
 import "@fontsource/shippori-mincho/600.css";
 import "@styles/global.css";
 import Nav from "@components/Nav.astro";
 import Footer from "@components/Footer.astro";
+import BrandIntro from "@components/brand/BrandIntro.astro";
 import { site } from "@config";
 
 interface Props {
@@ -25,6 +27,7 @@ const ogImage = new URL("/og.png", site.url);
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
+    <ClientRouter />
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -48,6 +51,11 @@ const ogImage = new URL("/og.png", site.url);
 
     <script is:inline>
       document.documentElement.classList.add("js");
+      try {
+        if (sessionStorage.getItem("t1tls-intro") === "1") {
+          document.documentElement.classList.add("brand-skip-intro");
+        }
+      } catch {}
     </script>
   </head>
   <body class="relative flex min-h-screen flex-col overflow-x-hidden">
@@ -65,14 +73,18 @@ const ogImage = new URL("/og.png", site.url);
     </main>
 
     <Footer />
+    <BrandIntro />
 
     <script>
-      const revealables = document.querySelectorAll<HTMLElement>("[data-reveal]");
-      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-      if (reduceMotion || !("IntersectionObserver" in window)) {
-        revealables.forEach((el) => el.classList.add("is-visible"));
-      } else {
+      function initReveals() {
+        const revealables = document.querySelectorAll<HTMLElement>("[data-reveal]");
+
+        if (reduceMotion.matches || !("IntersectionObserver" in window)) {
+          revealables.forEach((el) => el.classList.add("is-visible"));
+          return;
+        }
         const observer = new IntersectionObserver(
           (entries) => {
             for (const entry of entries) {
@@ -86,6 +98,9 @@ const ogImage = new URL("/og.png", site.url);
         );
         revealables.forEach((el) => observer.observe(el));
       }
+
+      document.addEventListener("astro:page-load", initReveals);
+      initReveals();
     </script>
   </body>
 </html>

@@ -8,6 +8,11 @@ export const site = {
   description:
     "Official link hub and gaming portfolio of T1TLS — live streams, videos, competitive play, projects and setup, all in one place.",
   locale: "en",
+  /** Signature brand sequence used by the cinematic intro and page transitions. */
+  brand: {
+    title: "Twenty1 The Last Berserk",
+    jp: "最後の狂戦士",
+  },
   /** Display language of the Japanese accent text used across the layout. */
   jpAccent: "ポートフォリオ",
   nav: [

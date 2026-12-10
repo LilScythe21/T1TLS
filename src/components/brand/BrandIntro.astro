@@ -1,0 +1,141 @@
+---
+/**
+ * Signature cinematic intro + page-transition overlay.
+ *
+ * The element persists across client-side navigations (`transition:persist`)
+ * and is driven entirely by `data-phase`:
+ *
+ *   intro    — initial page load: dark screen, title, then JP subtitle (JS-timed)
+ *   dark     — navigation started: solid dark screen, content hidden
+ *   reveal   — branding fades in (CSS transitions with staggered delays)
+ *   exit     — branding fades out, new page is revealed underneath
+ *   idle     — hidden, inert
+ *
+ * Without JavaScript the overlay plays a pure-CSS version once and hides
+ * itself; `prefers-reduced-motion` disables it completely.
+ */
+import { site } from "@config";
+const { brand } = site;
+---
+
+<div id="brand-overlay" data-phase="intro" transition:persist aria-hidden="true">
+  <div class="brand-inner">
+    <p class="brand-title">{brand.title}</p>
+    <span class="brand-rule"></span>
+    <p class="brand-jp" lang="ja">{brand.jp}</p>
+  </div>
+</div>
+
+<script>
+  const overlay = document.getElementById("brand-overlay");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const REVEAL_TOTAL = 900;
+  const EXIT_MS = 700;
+
+  let timers: ReturnType<typeof setTimeout>[] = [];
+  let watchdog: ReturnType<typeof setTimeout> | undefined;
+  let transitioning = false;
+
+  const clearTimers = () => {
+    timers.forEach(clearTimeout);
+    timers = [];
+  };
+
+  const later = (fn: () => void, ms: number) => {
+    timers.push(setTimeout(fn, ms));
+  };
+
+  const lock = () => {
+    document.documentElement.style.overflow = "hidden";
+  };
+
+  const unlock = () => {
+    document.documentElement.style.overflow = "";
+  };
+
+  const forceIdle = () => {
+    clearTimers();
+    if (watchdog) clearTimeout(watchdog);
+    if (overlay) overlay.dataset.phase = "idle";
+    unlock();
+    transitioning = false;
+  };
+
+  const arm = (ms: number) => {
+    if (watchdog) clearTimeout(watchdog);
+    watchdog = setTimeout(forceIdle, ms);
+  };
+
+  /** Show branding, hold, then fade the overlay away. */
+  const reveal = (holdMs: number) => {
+    if (!overlay) return;
+    overlay.dataset.phase = "reveal";
+    later(() => {
+      if (overlay) overlay.dataset.phase = "exit";
+    }, REVEAL_TOTAL + holdMs);
+    later(forceIdle, REVEAL_TOTAL + holdMs + EXIT_MS + 120);
+  };
+
+  const skipIntro = (() => {
+    try {
+      return sessionStorage.getItem("t1tls-intro") === "1";
+    } catch {
+      return false;
+    }
+  })();
+
+  if (overlay) {
+    if (reducedMotion.matches) {
+      overlay.dataset.phase = "idle";
+    } else if (skipIntro) {
+      overlay.dataset.phase = "idle";
+    } else {
+      try {
+        sessionStorage.setItem("t1tls-intro", "1");
+      } catch {
+        /* storage unavailable — intro simply replays on full reloads */
+      }
+      transitioning = true;
+      lock();
+      arm(9000);
+      later(() => reveal(600), 300);
+    }
+
+    document.addEventListener("astro:before-preparation", (event) => {
+      const e = event as Event & { loader: () => Promise<void> };
+      if (reducedMotion.matches) return;
+
+      clearTimers();
+      transitioning = true;
+      lock();
+      arm(9000);
+      if (overlay) overlay.dataset.phase = "dark";
+
+      const main = document.querySelector("main");
+      if (main) main.style.opacity = "0";
+
+      const originalLoader = e.loader;
+      e.loader = async () => {
+        await new Promise((resolve) => setTimeout(resolve, 280));
+        await originalLoader();
+      };
+    });
+
+    document.addEventListener("astro:after-swap", () => {
+      if (!transitioning || reducedMotion.matches) {
+        forceIdle();
+        return;
+      }
+      lock();
+      reveal(450);
+    });
+
+    document.addEventListener("astro:page-load", () => {
+      if (!transitioning) {
+        if (overlay) overlay.dataset.phase = "idle";
+        unlock();
+      }
+    });
+  }
+</script>
