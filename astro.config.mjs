@@ -10,6 +10,10 @@ export default defineConfig({
   site: SITE_URL,
   trailingSlash: "never",
   integrations: [sitemap()],
+  prefetch: {
+    prefetchAll: true,
+    defaultStrategy: "hover",
+  },
   vite: {
     plugins: [tailwindcss()],
   },

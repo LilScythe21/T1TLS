@@ -25,6 +25,8 @@ No frameworks, no analytics, no backend.
 | `npm run lint`    | Prettier check                             |
 | `npm run format`  | Prettier write                             |
 | `npm run assets`  | Regenerate `public/og.png` + touch icon    |
+| `npm run fonts`   | Regenerate `src/styles/fonts.generated.css` |
+| `npm run budgets` | Enforce performance budgets over `dist/`   |
 
 ## Editing your content
 
@@ -74,6 +76,25 @@ claims to be a real achievement until you add it.
    `src/config/profile.ts` (email, Discord invite, location).
 3. Regenerate social images after editing `public/social-card.svg`:
    `npm run assets` (produces `public/og.png` and `public/apple-touch-icon.png`).
+
+## Fonts & performance
+
+**Fonts are generated — do not edit `src/styles/fonts.generated.css`.**
+`scripts/generate-fonts.mjs` scans every character actually used under `src/`
+and emits only the WOFF2 `@font-face` slices (with `unicode-range`) that cover
+them, so browsers download a handful of ~10 kB slices instead of megabytes of
+Japanese glyph data. It runs automatically on `npm run dev` and
+`npm run build`; any new text you add gets its slices on the next build. A
+small safety margin (ASCII, punctuation) is always kept; missing glyphs
+degrade gracefully to system fonts.
+
+Other performance measures:
+
+- `npm run build` enforces gzip budgets (`scripts/check-budgets.mjs`):
+  CSS ≤ 50 KiB, JS ≤ 100 KiB, HTML ≤ 30 KiB/page, zero third-party scripts.
+- Internal links are prefetched on hover (`prefetch` in `astro.config.mjs`).
+- `public/_headers` ships immutable caching for hashed `/_astro/*` output and
+  security headers (Cloudflare Pages / Netlify compatible).
 
 ## Structure
 

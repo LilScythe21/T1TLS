@@ -5,9 +5,11 @@
   "private": true,
   "description": "T1TLS — Japanese-inspired gaming portfolio and link hub",
   "scripts": {
-    "dev": "astro dev",
-    "build": "astro build",
+    "dev": "node scripts/generate-fonts.mjs && astro dev",
+    "build": "node scripts/generate-fonts.mjs && astro build && node scripts/check-budgets.mjs",
     "preview": "astro preview",
+    "fonts": "node scripts/generate-fonts.mjs",
+    "budgets": "node scripts/check-budgets.mjs",
     "check": "astro check",
     "lint": "prettier --check .",
     "format": "prettier --write .",

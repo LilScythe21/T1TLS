@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Generated, usage-pruned font slices — see scripts/generate-fonts.mjs. */
+@import "./fonts.generated.css";
 
 @theme {
   /* Sumi — charcoal base */
