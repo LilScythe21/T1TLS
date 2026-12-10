@@ -105,6 +105,10 @@ page navigations. It is built into the site architecture (no separate intro page
 - **Motion engine** (`src/components/brand/BrandIntro.astro`): all animation runs
   on the native Web Animations API — cancelable, GPU-friendly (opacity/transform
   only), zero bundle cost. The overlay persists via `transition:persist`.
+- **Visual treatment**: a pure black (`#000000`) overlay — off-white serif
+  title, subtle grey Japanese subtitle, thin vermillion separator. No glow,
+  gradients, or colored lighting; the browser `theme-color` matches so there is
+  no brightness flash at any resolution.
 - **Adaptive profiles** (`desktop / tablet / mobile`) pick durations from viewport
   size, device memory, CPU cores, connection quality (Save-Data / 2G) and a one-shot
   frame-rate sample during the first transition; slow sessions are downgraded
