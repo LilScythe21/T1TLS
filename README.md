@@ -15,18 +15,18 @@ No frameworks, no analytics, no backend.
 
 ## Commands
 
-| Command           | Action                                     |
-| ----------------- | ------------------------------------------ |
-| `npm install`     | Install dependencies                       |
-| `npm run dev`     | Start local dev server at `localhost:4321` |
-| `npm run build`   | Production build to `./dist/`              |
-| `npm run preview` | Preview the production build locally       |
-| `npm run check`   | Type-check all `.astro`/`.ts` files        |
-| `npm run lint`    | Prettier check                             |
-| `npm run format`  | Prettier write                             |
-| `npm run assets`  | Regenerate `public/og.png` + touch icon    |
+| Command           | Action                                      |
+| ----------------- | ------------------------------------------- |
+| `npm install`     | Install dependencies                        |
+| `npm run dev`     | Start local dev server at `localhost:4321`  |
+| `npm run build`   | Production build to `./dist/`               |
+| `npm run preview` | Preview the production build locally        |
+| `npm run check`   | Type-check all `.astro`/`.ts` files         |
+| `npm run lint`    | Prettier check                              |
+| `npm run format`  | Prettier write                              |
+| `npm run assets`  | Regenerate `public/og.png` + touch icon     |
 | `npm run fonts`   | Regenerate `src/styles/fonts.generated.css` |
-| `npm run budgets` | Enforce performance budgets over `dist/`   |
+| `npm run budgets` | Enforce performance budgets over `dist/`    |
 
 ## Editing your content
 
@@ -115,13 +115,12 @@ src/
 └── utils/         # link helpers
 ```
 
-## Signature intro & page transitions
+## Page transitions
 
-The site has a cinematic brand sequence — **"Twenty1 The Last Berserk" / 最後の狂戦士** —
-that plays as a full-screen intro on every fresh site opening (new tab, URL
-entry, reload, direct page URL) and uses a shorter cinematic transition between
-page navigations. It is built into the site architecture (no separate intro
-page, no skip flags or stored visit state):
+The site opens directly into the homepage — no entry intro. A cinematic brand
+sequence — **"Twenty1 The Last Berserk" / 最後の狂戦士** — plays as the transition
+between page navigations. It is built into the site architecture (no separate
+transition page, no stored visit state):
 
 - **Astro `<ClientRouter />`** handles client-side navigation (no full reloads,
   correct back/forward history, direct URLs work).
@@ -136,10 +135,9 @@ page, no skip flags or stored visit state):
   size, device memory, CPU cores, connection quality (Save-Data / 2G) and a one-shot
   frame-rate sample during the first transition; slow sessions are downgraded
   automatically for the rest of the visit.
-- **Adaptive contexts**: every fresh opening/reload plays the full signature
-  intro (~2.5 s); internal navigation uses a shorter sequence; rapid repeated
-  navigation and back/forward get compressed timings (~60 %) with the latest
-  destination winning.
+- **Adaptive contexts**: internal navigation uses a shorter sequence; rapid
+  repeated navigation and back/forward get compressed timings (~60 %) with the
+  latest destination winning.
 - **Content-aware reveals**: the destination's entrance is chosen per route —
   homepage lifts in cinematically, portfolio/projects/setup get restrained
   staggered card reveals (max 6 items), everything else a consistent fade.
@@ -148,11 +146,11 @@ page, no skip flags or stored visit state):
   only while covered, loader errors propagate after release, and a 7 s inline
   failsafe un-gates content if scripts never load.
 - **Accessibility**: `prefers-reduced-motion` disables the overlay entirely
-  (instant swaps, no gating), a pure-CSS fallback intro plays without JavaScript,
-  and `main` receives focus after each navigation for screen-reader context.
+  (instant swaps, no gating), and `main` receives focus after each navigation
+  for screen-reader context.
 
-Edit the wording in `src/config/site.ts` (`site.brand`) and the timing tables
-(`TIMINGS` / `INTRO_SCALE`) in `BrandIntro.astro`.
+Edit the wording in `src/config/site.ts` (`site.brand`) and the timing table
+(`TIMINGS`) in `BrandIntro.astro`.
 
 ## Design system
 

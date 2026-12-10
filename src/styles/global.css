@@ -214,7 +214,7 @@
     }
   }
 
-  /* --- Brand intro / transition overlay -------------------------------- */
+  /* --- Page-transition overlay ----------------------------------------- */
 
   main:focus,
   main:focus-visible {
@@ -256,14 +256,6 @@
     pointer-events: none;
     opacity: 0.06;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  /* Paint-time cover: keeps the viewport dark from the very first frame
-     until the JS engine takes over (phase "transition" is WAAPI-driven). */
-  #brand-overlay[data-phase="intro"] {
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
   }
 
   .brand-inner {
@@ -309,45 +301,12 @@
     color: var(--color-mist);
   }
 
-  /* Content gating: while the intro/transition covers the viewport, hold
-     hero entrance animations so they play in sync with the page reveal. */
+  /* Content gating: while a transition covers the viewport, hold hero
+     entrance animations so they play in sync with the page reveal. */
   @media (prefers-reduced-motion: no-preference) {
     .js main[data-reveal-gate="1"] .animate-rise {
       animation-play-state: paused;
     }
-  }
-
-  /* No-JS fallback: pure-CSS intro that hides itself when finished. */
-  @keyframes brand-rise {
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  @keyframes brand-overlay-out {
-    to {
-      opacity: 0;
-      visibility: hidden;
-    }
-  }
-
-  html:not(.js) #brand-overlay[data-phase="intro"] {
-    opacity: 1;
-    visibility: visible;
-    animation: brand-overlay-out 0.7s ease 2.2s forwards;
-  }
-
-  html:not(.js) #brand-overlay .brand-title {
-    animation: brand-rise 0.7s ease 0.3s forwards;
-  }
-
-  html:not(.js) #brand-overlay .brand-rule {
-    animation: brand-rise 0.6s ease 1s forwards;
-  }
-
-  html:not(.js) #brand-overlay .brand-jp {
-    animation: brand-rise 0.5s ease 1.05s forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {

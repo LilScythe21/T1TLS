@@ -1,14 +1,13 @@
 ---
 /**
- * Signature cinematic intro + adaptive page-transition engine.
+ * Adaptive page-transition engine.
  *
  * The overlay persists across client-side navigations (`transition:persist`).
  * All motion runs on the native Web Animations API (cancelable, GPU-friendly,
  * zero bundle cost) through a generation-guarded state machine:
  *
- *   - Fresh entry (every load/reload) → full signature intro
- *     (dark → title → JP subtitle → hold → fade-out).
- *   - Internal nav → shorter adaptive transition synced to the router
+ *   - Fresh entry → homepage directly (overlay stays hidden, gate released).
+ *   - Internal nav → adaptive branded transition synced to the router
  *     (astro:before-preparation / after-swap / page-load).
  *   - Rapid or back/forward navigation → compressed timings, latest destination wins.
  *   - Reduced motion → no overlay at all, instant swaps.
@@ -20,7 +19,7 @@ import { site } from "@config";
 const { brand } = site;
 ---
 
-<div id="brand-overlay" data-phase="intro" transition:persist aria-hidden="true">
+<div id="brand-overlay" data-phase="idle" transition:persist aria-hidden="true">
   <div class="brand-inner">
     <p class="brand-title">{brand.title}</p>
     <span class="brand-rule"></span>
@@ -89,8 +88,6 @@ const { brand } = site;
         stagger: 35,
       },
     };
-
-    const INTRO_SCALE: Record<Profile, number> = { desktop: 1, tablet: 0.85, mobile: 0.72 };
 
     const KF = {
       coverIn: [{ opacity: 0 }, { opacity: 1 }] as Keyframe[],
@@ -373,43 +370,9 @@ const { brand } = site;
       focusMain();
     }
 
-    async function playIntro() {
-      const g = ++gen;
-      const f = INTRO_SCALE[profile] ?? 1;
-      const t: Timings = {
-        pageOut: 0,
-        cover: 0,
-        brandIn: Math.round(700 * f),
-        jpDelay: Math.round(380 * f),
-        jpIn: Math.round(500 * f),
-        hold: Math.round(600 * f),
-        brandOut: Math.round(700 * f),
-        pageIn: Math.round(620 * f),
-        stagger: 50,
-      };
-      showCoverInstant();
-      setPhase("transition");
-      try {
-        await wait(320);
-        if (stale(g)) return;
-        await brandIn(t, g);
-        await wait(t.hold);
-        if (stale(g)) return;
-        await brandOutAndReveal(t, g);
-        finish();
-      } catch {
-        if (stale(g)) return;
-        forceIdle();
-      }
-    }
-
-    // --- Fresh entry (every load / reload) ----------------------------------
-    if (reduced.matches) {
-      setPhase("idle");
-      releaseGate();
-    } else {
-      playIntro();
-    }
+    // --- Fresh entry: homepage directly, no intro ---------------------------
+    setPhase("idle");
+    releaseGate();
 
     // --- Internal navigation ------------------------------------------------
     document.addEventListener("astro:before-preparation", (event) => {
