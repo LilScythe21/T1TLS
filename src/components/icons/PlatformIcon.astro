@@ -2,6 +2,9 @@
 /**
  * Official platform logos rendered from the `simple-icons` dataset
  * (CC0-licensed brand glyphs). Never hand-drawn or approximated.
+ *
+ * Always rendered inside elements that already carry an accessible name,
+ * so the glyph itself is hidden from assistive technology.
  */
 import {
   siTwitch,
@@ -35,13 +38,6 @@ const { platform, class: className = "h-5 w-5" } = Astro.props;
 const icon = icons[platform];
 ---
 
-<svg
-  class={className}
-  viewBox="0 0 24 24"
-  fill="currentColor"
-  role="img"
-  aria-label={icon.title}
-  aria-hidden="false"
->
+<svg class={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
   <path d={icon.path}></path>
 </svg>

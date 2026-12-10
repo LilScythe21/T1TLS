@@ -29,14 +29,13 @@ const previewSetup = setup.slice(0, 3);
         aria-labelledby="links-heading"
       >
         <div class="shell py-16 md:py-24">
-          <div id="links-heading">
-            <SectionHeading
-              index="壱"
-              title="Find me everywhere"
-              jp="リンク"
-              lead="One list, kept current. Every official account lives here — if it is not on this page, it is not mine."
-            />
-          </div>
+          <SectionHeading
+            id="links-heading"
+            index="壱"
+            title="Find me everywhere"
+            jp="リンク"
+            lead="One list, kept current. Every official account lives here — if it is not on this page, it is not mine."
+          />
           <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((link) => (
               <SocialLinkCard link={link} />
@@ -51,15 +50,14 @@ const previewSetup = setup.slice(0, 3);
     s.highlights && (
       <section class="border-t border-line-soft bg-coal/40" aria-labelledby="highlights-heading">
         <div class="shell py-16 md:py-24">
-          <div id="highlights-heading">
-            <SectionHeading
-              index="弐"
-              title="Portfolio highlights"
-              jp="実績"
-              lead="Selected results, milestones and content moments."
-              link={{ label: "View full portfolio", href: "/portfolio" }}
-            />
-          </div>
+          <SectionHeading
+            id="highlights-heading"
+            index="弐"
+            title="Portfolio highlights"
+            jp="実績"
+            lead="Selected results, milestones and content moments."
+            link={{ label: "View full portfolio", href: "/portfolio" }}
+          />
           <div class="grid gap-4 md:grid-cols-3">
             {previewHighlights.map((item) => (
               <HighlightCard item={item} />
@@ -74,15 +72,14 @@ const previewSetup = setup.slice(0, 3);
     s.setup && (
       <section class="border-t border-line-soft" aria-labelledby="setup-heading">
         <div class="shell py-16 md:py-24">
-          <div id="setup-heading">
-            <SectionHeading
-              index="参"
-              title="The setup"
-              jp="環境"
-              lead="A compact look at what powers the stream."
-              link={{ label: "Full setup details", href: "/setup" }}
-            />
-          </div>
+          <SectionHeading
+            id="setup-heading"
+            index="参"
+            title="The setup"
+            jp="環境"
+            lead="A compact look at what powers the stream."
+            link={{ label: "Full setup details", href: "/setup" }}
+          />
           <div class="grid gap-4 md:grid-cols-3">
             {previewSetup.map((category) => (
               <SetupGroup category={category} />
@@ -97,11 +94,10 @@ const previewSetup = setup.slice(0, 3);
     s.about && (
       <section class="border-t border-line-soft bg-coal/40" aria-labelledby="about-heading">
         <div class="shell py-16 md:py-24">
-          <div id="about-heading">
-            <SectionHeading index="肆" title="About" jp="自己紹介" />
-          </div>
+          <SectionHeading id="about-heading" index="肆" title="About" jp="自己紹介" />
           <div class="grid gap-10 md:grid-cols-[auto_1fr]">
             <span
+              lang="ja"
               class="vertical-jp hidden self-start text-xs text-faint md:block"
               aria-hidden="true"
             >
@@ -122,9 +118,7 @@ const previewSetup = setup.slice(0, 3);
     s.community && (
       <section class="border-t border-line-soft" aria-labelledby="community-heading">
         <div class="shell py-16 md:py-24">
-          <div id="community-heading">
-            <SectionHeading index="伍" title="Community" jp="コミュニティ" />
-          </div>
+          <SectionHeading id="community-heading" index="伍" title="Community" jp="コミュニティ" />
           <div class="card relative overflow-hidden p-8 md:p-12" data-reveal>
             <div
               class="absolute -top-16 -right-16 h-56 w-56 rounded-full bg-vermillion/[0.07]"
@@ -156,15 +150,14 @@ const previewSetup = setup.slice(0, 3);
     s.contact && (
       <section class="border-t border-line-soft bg-coal/40" aria-labelledby="contact-heading">
         <div class="shell py-16 md:py-24">
-          <div id="contact-heading">
-            <SectionHeading
-              index="陸"
-              title="Get in touch"
-              jp="連絡"
-              lead="Business enquiries, collabs and tournament invites."
-              link={{ label: "Contact page", href: "/contact" }}
-            />
-          </div>
+          <SectionHeading
+            id="contact-heading"
+            index="陸"
+            title="Get in touch"
+            jp="連絡"
+            lead="Business enquiries, collabs and tournament invites."
+            link={{ label: "Contact page", href: "/contact" }}
+          />
           <div data-reveal>
             <a
               href={`mailto:${profile.contact.email}`}

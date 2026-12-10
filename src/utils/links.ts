@@ -3,6 +3,6 @@ export function isExternal(href: string): boolean {
 }
 
 export function linkAttrs(href: string): { target?: string; rel?: string } {
-  if (!isExternal(href)) return {};
+  if (!/^https?:\/\//i.test(href)) return {};
   return { target: "_blank", rel: "noopener noreferrer" };
 }

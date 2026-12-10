@@ -8,13 +8,14 @@ export type IconKey =
   | "keyboard"
   | "mouse"
   | "audio"
-  | "chair"
   | "network"
   | "spark"
   | "arrow-right"
   | "arrow-up-right"
   | "mail"
   | "pin";
+
+export type UiIconKey = Exclude<IconKey, PlatformKey>;
 
 export interface CtaLink {
   label: string;
@@ -59,7 +60,7 @@ export interface SetupSpec {
 export interface SetupCategory {
   id: string;
   title: string;
-  icon: IconKey;
+  icon: UiIconKey;
   specs: SetupSpec[];
 }
 
@@ -67,6 +68,6 @@ export interface ContactMethod {
   label: string;
   value: string;
   href: string;
-  icon: IconKey;
+  icon: UiIconKey;
   note?: string;
 }

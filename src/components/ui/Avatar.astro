@@ -1,6 +1,5 @@
 ---
 import { profile } from "@config";
-import { site } from "@config";
 
 interface Props {
   size?: "md" | "lg";
@@ -48,5 +47,4 @@ const dimension = size === "lg" ? "h-40 w-40 sm:h-48 sm:w-48" : "h-24 w-24";
       </div>
     )
   }
-  <span class="sr-only">{`${site.name} profile image placeholder`}</span>
 </div>

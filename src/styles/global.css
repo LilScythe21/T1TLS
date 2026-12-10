@@ -9,10 +9,10 @@
   --color-line: #27272f;
   --color-line-soft: #1f1f25;
 
-  /* Paper — off-white type */
+  /* Paper — off-white type (faint meets WCAG AA on ink at small sizes) */
   --color-paper: #f4f1ea;
   --color-mist: #a3a0a8;
-  --color-faint: #716e78;
+  --color-faint: #8b8890;
 
   /* Shu-iro — restrained vermillion accent */
   --color-vermillion: #e8442f;
@@ -357,11 +357,5 @@
     #brand-overlay {
       display: none !important;
     }
-  }
-}
-
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
   }
 }
