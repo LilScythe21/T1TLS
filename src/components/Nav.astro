@@ -7,98 +7,88 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 ---
 
-<header
-  id="site-header"
-  class="fixed inset-x-0 top-0 z-50"
-  style="padding-top: max(0.5rem, env(safe-area-inset-top));"
->
-  <div class="shell">
-    <div
-      class="glass-shell flex h-12 items-center justify-between gap-3 rounded-[1.25rem] px-3 md:h-16 md:gap-4 md:px-5"
+<header class="fixed inset-x-0 top-0 z-50 border-b border-line-soft/60 bg-ink/80 backdrop-blur-md">
+  <div class="shell flex h-16 items-center justify-between gap-4 md:h-[4.5rem]">
+    <a href="/" class="group flex items-center gap-3" aria-label={`${name} — home`}>
+      <picture>
+        <source type="image/webp" srcset="/brand/logo-twenty1.webp" />
+        <img
+          src="/brand/logo-twenty1.png"
+          alt=""
+          width="225"
+          height="96"
+          loading="eager"
+          decoding="async"
+          class="h-9 w-auto transition-opacity duration-300 group-hover:opacity-80"
+        />
+      </picture>
+    </a>
+
+    <nav class="hidden items-center gap-1 md:flex" aria-label="Primary">
+      {
+        nav.map((item) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            class:list={[
+              "rounded-pill px-4 py-2 text-sm transition-colors",
+              isActive(item.href)
+                ? "bg-surface text-paper"
+                : "text-mist hover:bg-surface/60 hover:text-paper",
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <button
+      id="menu-toggle"
+      type="button"
+      class="flex h-11 w-11 items-center justify-center rounded-md border border-line text-paper transition-colors hover:border-vermillion/60 hover:text-vermillion md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Open menu"
     >
-      <a href="/" class="group flex shrink-0 items-center" aria-label={`${name} — home`}>
-        <picture>
-          <source type="image/webp" srcset="/brand/logo-twenty1.webp" />
-          <img
-            src="/brand/logo-twenty1.png"
-            alt=""
-            width="225"
-            height="96"
-            loading="eager"
-            decoding="async"
-            class="h-8 w-auto transition-opacity duration-300 group-hover:opacity-80 md:h-9"
-          />
-        </picture>
-      </a>
-
-      <nav class="hidden items-center gap-1 md:flex" aria-label="Primary">
-        {
-          nav.map((item) => (
-            <a
-              href={item.href}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              class:list={[
-                "rounded-pill px-3.5 py-1.5 text-sm transition-colors duration-300 active:bg-paper/10",
-                isActive(item.href)
-                  ? "bg-paper/[0.09] text-paper shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]"
-                  : "text-mist hover:bg-paper/[0.06] hover:text-paper",
-              ]}
-            >
-              {item.label}
-            </a>
-          ))
-        }
-      </nav>
-
-      <button
-        id="menu-toggle"
-        type="button"
-        class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-paper/[0.04] text-paper transition-colors hover:border-vermillion/50 hover:text-vermillion active:bg-paper/10 md:hidden"
-        aria-expanded="false"
-        aria-controls="mobile-menu"
-        aria-label="Open menu"
+      <svg
+        class="h-5 w-5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        aria-hidden="true"
       >
-        <svg
-          class="h-5 w-5"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path class="icon-open" d="M4 7h16M4 12h16M4 17h16"></path>
-          <path class="icon-close hidden" d="M6 6l12 12M18 6L6 18"></path>
-        </svg>
-      </button>
-    </div>
+        <path class="icon-open" d="M4 7h16M4 12h16M4 17h16"></path>
+        <path class="icon-close hidden" d="M6 6l12 12M18 6L6 18"></path>
+      </svg>
+    </button>
+  </div>
 
-    <div
-      id="mobile-menu"
-      class="glass-shell menu-panel mt-2 hidden max-h-[calc(100dvh-6rem)] overflow-y-auto rounded-[1.25rem] md:hidden"
-    >
-      <nav class="flex flex-col p-3" aria-label="Mobile">
-        {
-          nav.map((item, i) => (
-            <a
-              href={item.href}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              class:list={[
-                "flex items-center justify-between rounded-lg px-3 py-3 text-base transition-colors active:bg-paper/10",
-                isActive(item.href)
-                  ? "bg-paper/[0.06] text-vermillion"
-                  : "text-paper hover:bg-paper/[0.05]",
-              ]}
-            >
-              <span>{item.label}</span>
-              <span class="font-display text-xs text-faint" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-            </a>
-          ))
-        }
-      </nav>
-    </div>
+  <div
+    id="mobile-menu"
+    class="hidden border-t border-line-soft bg-ink/95 backdrop-blur-md md:hidden"
+  >
+    <nav class="shell flex flex-col py-4" aria-label="Mobile">
+      {
+        nav.map((item, i) => (
+          <a
+            href={item.href}
+            aria-current={isActive(item.href) ? "page" : undefined}
+            class:list={[
+              "flex items-center justify-between border-b border-line-soft/50 py-3.5 text-base last:border-0",
+              isActive(item.href) ? "text-vermillion" : "text-paper",
+            ]}
+          >
+            <span>{item.label}</span>
+            <span class="font-display text-xs text-faint" aria-hidden="true">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+          </a>
+        ))
+      }
+    </nav>
   </div>
 </header>
 
@@ -139,19 +129,9 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     });
   }
 
-  function syncScrolled() {
-    const header = document.getElementById("site-header");
-    if (header) header.toggleAttribute("data-scrolled", window.scrollY > 8);
-  }
-
   initMenu();
-  syncScrolled();
-  window.addEventListener("scroll", syncScrolled, { passive: true });
   document.addEventListener("astro:after-swap", initMenu);
-  document.addEventListener("astro:page-load", () => {
-    initMenu();
-    syncScrolled();
-  });
+  document.addEventListener("astro:page-load", initMenu);
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setMenu(false);
   });
