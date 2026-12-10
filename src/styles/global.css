@@ -146,11 +146,15 @@
       background-color 0.35s ease;
   }
 
-  .card-hover:hover,
-  .card-hover:focus-visible {
-    transform: translateY(-3px);
-    border-color: color-mix(in oklab, var(--color-vermillion) 45%, var(--color-line));
-    background-color: var(--color-raised);
+  /* Hover lift only on devices with a real pointer, so touch taps do not
+     leave a stuck raised state behind. */
+  @media (hover: hover) {
+    .card-hover:hover,
+    .card-hover:focus-visible {
+      transform: translateY(-3px);
+      border-color: color-mix(in oklab, var(--color-vermillion) 45%, var(--color-line));
+      background-color: var(--color-raised);
+    }
   }
 
   /* --- Scroll reveal (enabled only when JS is available) ----------------- */
@@ -195,12 +199,14 @@
   }
 
   @keyframes pulse-dot {
-    0%,
-    100% {
-      box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-vermillion) 55%, transparent);
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
     }
-    70% {
-      box-shadow: 0 0 0 7px transparent;
+    70%,
+    100% {
+      transform: scale(2.4);
+      opacity: 0;
     }
   }
 
@@ -313,5 +319,22 @@
     #brand-overlay {
       display: none !important;
     }
+  }
+
+  /* --- Mobile menu entrance ---------------------------------------------- */
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .menu-anim {
+    animation: menu-in 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
