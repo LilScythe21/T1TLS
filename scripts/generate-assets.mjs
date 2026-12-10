@@ -60,6 +60,7 @@ async function brandPngs() {
   for (const size of [16, 32, 48]) {
     const png = await sharp(icon)
       .resize(size, size, { fit: "inside" })
+      .sharpen({ sigma: 1, m1: 0.5, m2: 2 })
       .png({ compressionLevel: 9 })
       .toBuffer();
     await writeFile(`public/brand/icon-ls21-${size}.png`, png);
@@ -69,7 +70,11 @@ async function brandPngs() {
   const icoSizes = [16, 32, 48];
   const icoPngs = await Promise.all(
     icoSizes.map((s) =>
-      sharp(icon).resize(s, s, { fit: "inside" }).png({ compressionLevel: 9 }).toBuffer(),
+      sharp(icon)
+        .resize(s, s, { fit: "inside" })
+        .sharpen({ sigma: 1, m1: 0.5, m2: 2 })
+        .png({ compressionLevel: 9 })
+        .toBuffer(),
     ),
   );
   await writeFile("public/favicon.ico", buildIco(icoSizes, icoPngs));
@@ -77,6 +82,7 @@ async function brandPngs() {
 
   const touch = await sharp(icon)
     .resize(160, 160, { fit: "inside" })
+    .sharpen({ sigma: 1, m1: 0.5, m2: 2 })
     .extend({ top: 10, bottom: 10, left: 10, right: 10, background: INK })
     .flatten({ background: INK })
     .png({ compressionLevel: 9 })
