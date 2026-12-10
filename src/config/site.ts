@@ -1,6 +1,6 @@
 export const site = {
   /** Production origin — used for canonical URLs, Open Graph and the sitemap. Keep in sync with astro.config.mjs */
-  url: "https://t1tls.example.com",
+  url: "https://t1tls.pages.dev",
   name: "T1TLS",
   monogram: "T1",
   title: "T1TLS — Gaming Portfolio & Links",
@@ -20,6 +20,9 @@ export const site = {
     { label: "Portfolio", href: "/portfolio" },
     { label: "Setup", href: "/setup" },
     { label: "Projects", href: "/projects" },
+    { label: "Updates", href: "/updates" },
+    { label: "Collections", href: "/collections" },
+    { label: "Favorites", href: "/favorites" },
     { label: "Contact", href: "/contact" },
   ],
   copyright: "T1TLS. All rights reserved.",

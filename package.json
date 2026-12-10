@@ -6,7 +6,7 @@
   "description": "T1TLS — Japanese-inspired gaming portfolio and link hub",
   "scripts": {
     "dev": "node scripts/generate-fonts.mjs && astro dev",
-    "build": "node scripts/generate-fonts.mjs && astro build && node scripts/generate-sw.mjs && node scripts/check-budgets.mjs",
+    "build": "node scripts/generate-fonts.mjs && astro build && node scripts/generate-og.mjs && node scripts/generate-sw.mjs && node scripts/check-budgets.mjs",
     "preview": "astro preview",
     "fonts": "node scripts/generate-fonts.mjs",
     "budgets": "node scripts/check-budgets.mjs",
@@ -14,21 +14,24 @@
     "lint": "prettier --check .",
     "format": "prettier --write .",
     "assets": "node scripts/generate-assets.mjs",
+    "og": "node scripts/generate-og.mjs",
+    "studio": "node scripts/studio.mjs",
     "astro": "astro"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.6.0",
-    "@fontsource/zen-kaku-gothic-new": "^5.2.8",
     "@fontsource/shippori-mincho": "^5.2.8",
+    "@fontsource/zen-kaku-gothic-new": "^5.2.8",
     "astro": "^5.15.0",
     "simple-icons": "^15.0.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.4",
     "@tailwindcss/vite": "^4.1.16",
-    "tailwindcss": "^4.1.16",
     "prettier": "^3.6.2",
     "prettier-plugin-astro": "^0.14.1",
+    "tailwindcss": "^4.1.16",
     "typescript": "^5.9.3"
   }
 }

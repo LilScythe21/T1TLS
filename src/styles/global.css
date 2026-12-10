@@ -674,6 +674,259 @@
     }
   }
 
+  /* --- Creator platform: feed, collections, favorites ---------------------- */
+
+  .update-card {
+    position: relative;
+    height: 100%;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-line-soft);
+    background-color: color-mix(in oklab, var(--color-coal) 60%, transparent);
+    transition:
+      border-color 0.3s ease,
+      transform 0.3s ease;
+  }
+
+  .update-card:hover {
+    border-color: color-mix(in oklab, var(--color-vermillion) 50%, var(--color-line-soft));
+  }
+
+  .feed-filter-btn {
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    padding: 0.375rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-mist);
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .feed-filter-btn:hover {
+    color: var(--color-paper);
+    border-color: color-mix(in oklab, var(--color-vermillion) 50%, var(--color-line));
+  }
+
+  .feed-filter-btn.is-active {
+    color: var(--color-paper);
+    border-color: var(--color-vermillion);
+    background-color: color-mix(in oklab, var(--color-vermillion) 12%, transparent);
+  }
+
+  .fav-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    color: var(--color-mist);
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.15s ease;
+  }
+
+  .fav-btn:hover {
+    color: var(--color-vermillion);
+    border-color: color-mix(in oklab, var(--color-vermillion) 50%, var(--color-line));
+  }
+
+  .fav-btn:active {
+    transform: scale(0.92);
+  }
+
+  .fav-btn-sm {
+    width: 2.25rem;
+    height: 2.25rem;
+    background-color: color-mix(in oklab, var(--color-ink) 70%, transparent);
+  }
+
+  .fav-heart {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+
+  .fav-btn.is-fav {
+    color: var(--color-vermillion);
+    border-color: var(--color-vermillion);
+  }
+
+  .fav-btn.is-fav .fav-heart {
+    fill: currentColor;
+  }
+
+  .fav-btn.fav-blocked {
+    color: var(--color-sakura);
+    border-color: var(--color-sakura);
+  }
+
+  .fav-clear {
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    padding: 0.375rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-mist);
+    transition:
+      color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  .fav-clear:hover {
+    color: var(--color-paper);
+    border-color: color-mix(in oklab, var(--color-vermillion) 50%, var(--color-line));
+  }
+
+  .fav-row {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-line-soft);
+    background-color: color-mix(in oklab, var(--color-coal) 60%, transparent);
+    padding: 0.875rem 0.75rem 0.875rem 1.25rem;
+  }
+
+  .fav-row-link {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+
+  .fav-row-kind {
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--color-line);
+    padding: 0.125rem 0.625rem;
+    font-size: 0.6875rem;
+    color: var(--color-faint);
+  }
+
+  .fav-row-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+    color: var(--color-paper);
+    transition: color 0.2s ease;
+  }
+
+  .fav-row-link:hover .fav-row-title {
+    color: var(--color-vermillion);
+  }
+
+  .fav-row-remove {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--radius-pill);
+    color: var(--color-faint);
+    font-size: 1.25rem;
+    line-height: 1;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease;
+  }
+
+  .fav-row-remove:hover {
+    color: var(--color-paper);
+    background-color: var(--color-surface);
+  }
+
+  /* Long-form update content (markdown rendered by Astro). */
+  .entry-prose {
+    color: var(--color-mist);
+  }
+
+  .entry-prose h2 {
+    margin-top: 2rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-paper);
+  }
+
+  .entry-prose h3 {
+    margin-top: 1.5rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-paper);
+  }
+
+  .entry-prose p {
+    margin-top: 1rem;
+  }
+
+  .entry-prose a {
+    color: var(--color-vermillion);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .entry-prose ul,
+  .entry-prose ol {
+    margin-top: 1rem;
+    padding-left: 1.5rem;
+    list-style: disc;
+  }
+
+  .entry-prose ol {
+    list-style: decimal;
+  }
+
+  .entry-prose li {
+    margin-top: 0.375rem;
+  }
+
+  .entry-prose blockquote {
+    margin-top: 1.25rem;
+    border-left: 2px solid var(--color-vermillion);
+    padding-left: 1rem;
+    font-style: italic;
+  }
+
+  .entry-prose code {
+    border-radius: 4px;
+    background-color: var(--color-surface);
+    padding: 0.125rem 0.375rem;
+    font-size: 0.875em;
+  }
+
+  .entry-prose pre {
+    margin-top: 1rem;
+    overflow-x: auto;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-line-soft);
+    background-color: var(--color-surface);
+    padding: 1rem;
+  }
+
+  .entry-prose pre code {
+    background: none;
+    padding: 0;
+  }
+
+  .entry-prose img {
+    margin-top: 1.25rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--color-line-soft);
+  }
+
+  .entry-prose hr {
+    margin-top: 2rem;
+    border-color: var(--color-line-soft);
+  }
+
   @media (max-width: 480px) {
     .offline-pill {
       bottom: auto;
@@ -697,6 +950,14 @@
       flex-wrap: wrap;
       border-radius: var(--radius-card);
       justify-content: space-between;
+    }
+
+    .fav-row {
+      flex-wrap: wrap;
+    }
+
+    .fav-row-link {
+      flex-basis: 100%;
     }
   }
 }

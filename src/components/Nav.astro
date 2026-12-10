@@ -24,7 +24,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
       </picture>
     </a>
 
-    <nav class="hidden items-center gap-1 md:flex" aria-label="Primary">
+    <nav class="hidden items-center gap-1 lg:flex" aria-label="Primary">
       {
         nav.map((item) => (
           <a
@@ -46,7 +46,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     <button
       id="menu-toggle"
       type="button"
-      class="flex h-11 w-11 items-center justify-center rounded-md border border-line text-paper transition-colors hover:border-vermillion/60 hover:text-vermillion md:hidden"
+      class="flex h-11 w-11 items-center justify-center rounded-md border border-line text-paper transition-colors hover:border-vermillion/60 hover:text-vermillion lg:hidden"
       aria-expanded="false"
       aria-controls="mobile-menu"
       aria-label="Open menu"
@@ -68,7 +68,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
 
   <div
     id="mobile-menu"
-    class="hidden border-t border-line-soft bg-ink/95 backdrop-blur-md md:hidden"
+    class="hidden border-t border-line-soft bg-ink/95 backdrop-blur-md lg:hidden"
   >
     <nav class="shell flex flex-col py-4" aria-label="Mobile">
       {
