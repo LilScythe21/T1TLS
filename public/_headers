@@ -3,7 +3,8 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
-# HTML must revalidate so every fresh visit plays the intro on current content.
+# HTML is served by the platform with default revalidation so content updates
+# are picked up on the next visit.
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin

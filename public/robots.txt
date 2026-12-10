@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://t1tls.example.com/sitemap-index.xml
+Sitemap: https://t1tls.pages.dev/sitemap-index.xml
