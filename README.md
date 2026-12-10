@@ -28,7 +28,6 @@ No frameworks, no analytics, no backend.
 | `npm run fonts`   | Regenerate `src/styles/fonts.generated.css`         |
 | `npm run budgets` | Enforce performance budgets over `dist/`            |
 | `npm run og`      | Regenerate per-page social previews into `dist/og/` |
-| `npm run studio`  | Open the private Content Studio (see below)         |
 
 ## Editing your content
 
@@ -139,28 +138,12 @@ Every published update and collection gets its own 1200×630 PNG preview,
 generated at build time from the actual content into `dist/og/`. Pages without
 one fall back to the default `public/og.png` card.
 
-### Content Studio
-
-```bash
-npm run studio
-```
-
-A private administration interface for the content above: dashboard, updates
-editor (draft/publish/schedule), collections editor (entries, visibility),
-preview of the built site, and a Publish action that commits and pushes content
-so the hosting rebuild picks it up.
-
-The studio binds to `127.0.0.1` only and is protected by a random session token
-printed in the terminal (stored in `.studio/`, git-ignored). It never runs on
-and is never reachable from the public website; credentials live only on your
-machine.
-
 ## Structure
 
 ```
 src/
 ├── config/        # ← static site content lives here
-├── content/       # ← studio-managed content: updates (md) + collections (json)
+├── content/       # ← creator content: updates (md) + collections (json)
 ├── components/
 │   ├── icons/     # PlatformIcon (simple-icons), UiIcon (in-house set)
 │   ├── links/     # social link cards

@@ -15,7 +15,6 @@
     "format": "prettier --write .",
     "assets": "node scripts/generate-assets.mjs",
     "og": "node scripts/generate-og.mjs",
-    "studio": "node scripts/studio.mjs",
     "astro": "astro"
   },
   "dependencies": {
