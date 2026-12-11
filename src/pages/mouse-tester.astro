@@ -1,0 +1,297 @@
+---
+/*
+ * Mouse Tester — MousePlotter (https://github.com/XBAB-Tech/MousePlotter)
+ * integrated into T1TLS. Original web app by XBAB Tech, AGPL-3.0-or-later
+ * (see public/mouse-tester/LICENSE). The plotter source ships unmodified in
+ * public/mouse-tester/; this page adapts the markup and theme to T1TLS while
+ * keeping every control ID app.js binds to.
+ */
+import Base from "@layouts/Base.astro";
+import { site } from "@config";
+import "../styles/mouse-tester.css";
+---
+
+<Base
+  title="Mouse Tester"
+  description="Record raw mouse input in your browser and plot polling rate, jitter and sensor quality. MousePlotter, integrated into T1TLS — nothing leaves your device."
+>
+  <section class="relative overflow-hidden bg-noise">
+    <div class="bg-grid absolute inset-0" aria-hidden="true"></div>
+    <div class="shell relative py-14 md:py-20">
+      <p class="eyebrow">Tools <span class="mx-2 text-line" aria-hidden="true">/</span> マウス</p>
+      <h1 class="font-display mt-4 text-4xl font-semibold text-paper sm:text-5xl">Mouse Tester</h1>
+      <p class="mt-4 max-w-2xl text-faint">
+        Record raw mouse reports in the browser and plot them against time — polling rate, jitter,
+        skipped reports and sensor quality. All processing happens locally; no input data is sent
+        anywhere.
+      </p>
+    </div>
+  </section>
+
+  <div class="shell pb-20" transition:persist="mouse-tester">
+    <div class="container">
+      <div class="topbar">
+        <div class="controls-grid">
+          <div class="panel panel--record">
+            <div id="statusIndicator" role="status" aria-live="polite">
+              Click &amp; hold or Space
+            </div>
+            <div id="unsupportedNotice" class="record-notice" role="status" hidden>
+              <p class="record-notice__text" id="unsupportedNoticeDetail"></p>
+              <button type="button" class="btn record-notice__force" id="forceTestBtn">
+                Test anyway
+              </button>
+            </div>
+            <div class="record-row">
+              <div class="segmented" role="group" aria-label="Event API" id="sourceSelector">
+                <label class="segmented__item">
+                  <input type="radio" name="api" value="pointerrawupdate" checked id="radioRaw" />
+                  <span id="rawApiText">pointerrawupdate</span>
+                </label>
+                <label class="segmented__item">
+                  <input type="radio" name="api" value="pointermove" id="radioPointerMove" />
+                  <span id="pointerMoveApiText">pointermove</span>
+                </label>
+              </div>
+              <span class="badge" id="timerResolutionIndicator">Timer resolution: …</span>
+            </div>
+          </div>
+
+          <div class="panel panel--mid">
+            <div class="mid-section mid-section--summary">
+              <div class="panel__header">Summary</div>
+              <div class="mid-summary-row">
+                <div class="summary-item">
+                  <div class="stat-label">Events</div>
+                  <div class="stat-value" id="statEvents">0</div>
+                </div>
+                <div class="summary-item">
+                  <div class="stat-label">Total X</div>
+                  <div class="stat-value" id="statTotalX">0</div>
+                </div>
+                <div class="summary-item">
+                  <div class="stat-label">Total Y</div>
+                  <div class="stat-value" id="statTotalY">0</div>
+                </div>
+              </div>
+            </div>
+            <div class="mid-section mid-section--settings">
+              <div class="panel__header">Settings</div>
+              <div class="mid-settings-row">
+                <div class="setting">
+                  <label for="periodSelect">Minimum Period</label>
+                  <select id="periodSelect" class="stat-value">
+                    <option value="auto" selected>auto (125 µs)</option>
+                    <option value="0.125">125 µs</option>
+                    <option value="0.25">250 µs</option>
+                    <option value="0.5">500 µs</option>
+                    <option value="1">1 ms</option>
+                  </select>
+                </div>
+                <div class="setting">
+                  <label for="dpiInput">DPI</label>
+                  <input
+                    id="dpiInput"
+                    class="stat-value"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value="800"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel panel--csv">
+            <div class="panel__header">CSV</div>
+            <div class="button-row">
+              <button class="btn" id="importCsvBtn" type="button">Import</button>
+              <button class="btn" id="exportCsvBtn" type="button">Export</button>
+              <input id="importCsvInput" type="file" accept=".csv,text/csv" hidden />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="plot-card">
+        <button class="btn save-png-btn" id="savePngBtn" type="button" title="Save plot as PNG">
+          Save PNG
+        </button>
+        <button
+          class="btn copy-png-btn"
+          id="copyPngBtn"
+          type="button"
+          title="Copy plot PNG to clipboard"
+        >
+          Copy PNG
+        </button>
+        <div id="plot"></div>
+      </div>
+
+      <section class="info-section" aria-label="About MousePlotter">
+        <details class="info-card">
+          <summary>How to use</summary>
+          <div class="info-card__body">
+            <p>
+              MousePlotter is a browser-based version of
+              <a href="https://github.com/microe1/MouseTester" target="_blank" rel="noopener"
+                >microe1's MouseTester</a
+              >. Both tools plot mouse report data, especially raw motion counts, against time.
+            </p>
+            <p>
+              Plot navigation: Double-click to reset. Middle-click and drag to pan. Left-click and
+              drag to zoom, or scroll to zoom. Do these over an axis to reset/pan/zoom only that
+              direction. Click on the legend to toggle traces.
+            </p>
+            <p>Three useful workflows:</p>
+            <ol>
+              <li>
+                <strong>Single swipe.</strong> Click and hold, swipe once, then release. This can help
+                test that your mouse tracks correctly at high speeds, and the &Delta;t plot shows your
+                mouse's report interval. Patterns in the x and y counts can sometimes be related to sensor
+                framerate, smoothing, or other aspects of the motion data pipeline. Jitter in the &Delta;t
+                plot indicates how stably the browser is receiving mouse data. Note: jitter might increase
+                when the browser's "To show your cursor" dialog is fading in or out.
+              </li>
+              <li>
+                <strong>Continuous reports.</strong> First, set your mouse to a high DPI such as 6400.
+                Click and hold, move the mouse in medium-speed circles for as long as you like, then release.
+                If the jitter in the &Delta;t plot is low enough, you can detect dropped or skipped reports,
+                which show up as jumps of 125&nbsp;µs for 8&nbsp;kHz mice.
+              </li>
+              <li>
+                <strong>DPI measurement.</strong> Place a ruler or a piece of paper with a known length
+                on your mousepad, oriented horizontally. Align a point on the mouse with the start mark.
+                Press Space, move horizontally without rotating the mouse, then press Space again. Minimize
+                parallax by keeping your eyes directly above the mouse. DPI equals Total X divided by
+                the number of inches traveled. Deviations from the DPI setting are most often due to incorrect
+                sensor height.
+              </li>
+            </ol>
+            <p>
+              On touchscreens there is no raw mouse input to measure — use a real mouse for
+              recording; the plots remain viewable and zoomable on any device.
+            </p>
+          </div>
+        </details>
+
+        <details class="info-card">
+          <summary>What does jitter or fuzziness in the &Delta;t plot mean?</summary>
+          <div class="info-card__body">
+            <p>
+              If the &Delta;t plot looks fuzzy, like the example below, the most likely cause is
+              timing jitter in the operating system's data pipeline.
+            </p>
+            <figure class="info-figure">
+              <img
+                src="/mouse-tester/assets/images/jitter.png"
+                alt="Example of OS-level timing jitter in the Δt plot"
+                width="960"
+                height="250"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <p>
+              To reduce jitter, many people report that disabling CPU C-states helps. Operating
+              system tweaks may help as well, such as forcing maximum CPU clock speeds. The browser
+              itself can also be a limiting factor. For best results, run the tester fullscreen and
+              begin recording only after the "To show your cursor" dialog has faded away. The
+              standalone utilities below deliver the cleanest results.
+            </p>
+            <p>
+              Keep in mind mouse firmware cannot directly affect the timing of USB reports: that
+              timing is dictated entirely by the USB host controller. Host controllers tend to
+              behave very regularly, with negligible jitter, as long as bus activity is minimal.
+              Therefore, jitter (except for dropped/skipped reports, which show up as jumps of
+              125&nbsp;µs for 8&nbsp;kHz mice) is caused entirely by operating system and CPU
+              behavior.
+            </p>
+            <p>
+              If the CPU, operating system, and recording application are optimized sufficiently
+              that timing jitter remains consistently less than about 50&nbsp;µs, &Delta;t plots can
+              be used to detect mouse firmware glitches and dropped reports.
+            </p>
+            <p>
+              Ideally, under sufficient motion, firmware responds to every poll with a report. Here
+              is an example of a mouse with perfectly behaving firmware on a system with low jitter.
+            </p>
+            <figure class="info-figure">
+              <img
+                src="/mouse-tester/assets/images/stable.png"
+                alt="Example of firmware that responds to every poll"
+                width="960"
+                height="250"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+            <p>
+              Here is an example of a mouse with firmware that skips a report every 3.4 seconds
+              roughly. Notice the blips, even in the smoothed &Delta;t trace, around 3400, 6800,
+              10300 ms.
+            </p>
+            <figure class="info-figure">
+              <img
+                src="/mouse-tester/assets/images/skips.png"
+                alt="Example of firmware that skips reports"
+                width="960"
+                height="250"
+                loading="lazy"
+                decoding="async"
+              />
+            </figure>
+          </div>
+        </details>
+
+        <details class="info-card">
+          <summary>Standalone utilities</summary>
+          <div class="info-card__body">
+            <p>
+              Browsers are ultimately not ideal for recording data with microsecond-level timing
+              precision. For this reason, the
+              <a href="https://github.com/XBAB-Tech/MousePlotter" target="_blank" rel="noopener"
+                >GitHub repository</a
+              >
+              includes minimal and optimized standalone utilities for both Linux and Windows. Use them
+              to save a CSV for import here, or save an HTML with embedded data for instant viewing.
+            </p>
+            <p>
+              You can also use MouseTester itself: MousePlotter is fully compatible with MouseTester
+              CSVs, and vice versa.
+            </p>
+            <p>
+              Many find that MouseTester works well in Windows PE. See
+              <a href="https://github.com/BoringBoredom/WinPE" target="_blank" rel="noopener"
+                >BoringBoredom/WinPE</a
+              >
+              for instructions.
+            </p>
+          </div>
+        </details>
+      </section>
+
+      <footer class="app-footer">
+        <span class="footer-text">
+          Mouse Tester is
+          <a
+            class="footer-text-link"
+            href="https://github.com/XBAB-Tech/MousePlotter"
+            target="_blank"
+            rel="noopener">MousePlotter</a
+          >
+          by <a class="footer-text-link" href="https://xbabtech.com" target="_blank" rel="noopener"
+            >XBAB Tech</a
+          >
+          (AGPL-3.0), integrated into {site.name}.
+        </span>
+        <span class="footer-sep" aria-hidden="true">&middot;</span>
+        <span class="footer-text">Input never leaves your device.</span>
+      </footer>
+    </div>
+
+    <script is:inline src="/mouse-tester/uPlot.iife.min.js"></script>
+    <script is:inline src="/mouse-tester/app.js"></script>
+  </div>
+</Base>
