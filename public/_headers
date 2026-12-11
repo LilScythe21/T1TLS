@@ -24,6 +24,19 @@
 /brand/*
   Cache-Control: public, max-age=604800
 
+# Mouse Tester: cross-origin isolation unlocks high-resolution timers in
+# Chromium (needed for microsecond-accurate mouse report timestamps). All
+# subresources on these pages are same-origin, so COEP require-corp is safe.
+# Scripts stay on default revalidation so plotter updates ship immediately.
+/mouse-tester
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/mouse-tester/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+/mouse-tester/assets/*
+  Cache-Control: public, max-age=604800
+
 /og.png
   Cache-Control: public, max-age=604800
 

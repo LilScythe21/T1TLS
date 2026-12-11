@@ -23,6 +23,7 @@ export const site = {
     { label: "Updates", href: "/updates" },
     { label: "Collections", href: "/collections" },
     { label: "Favorites", href: "/favorites" },
+    { label: "Mouse Tester", href: "/mouse-tester" },
     { label: "Contact", href: "/contact" },
   ],
   copyright: "T1TLS. All rights reserved.",

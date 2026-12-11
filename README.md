@@ -138,6 +138,22 @@ Every published update and collection gets its own 1200×630 PNG preview,
 generated at build time from the actual content into `dist/og/`. Pages without
 one fall back to the default `public/og.png` card.
 
+## Mouse Tester
+
+The `/mouse-tester` route integrates [MousePlotter](https://github.com/XBAB-Tech/MousePlotter)
+by [XBAB Tech](https://xbabtech.com) — record raw mouse reports in the browser
+and plot polling rate, jitter, skipped reports and sensor quality (uPlot
+charts; CSV import/export; PNG export). The plotter source ships unmodified in
+`public/mouse-tester/` (`app.js`, `uPlot.iife.min.js`, `uPlot.min.css`,
+`LICENSE`) and is loaded only on that page.
+
+MousePlotter's `public/` directory is licensed **AGPL-3.0-or-later**; the full
+license text and XBAB Tech attribution are preserved in
+`public/mouse-tester/LICENSE` and on the page itself. Mouse input is processed
+entirely in the visitor's browser — nothing is transmitted or stored
+server-side. `/mouse-tester/*` sets COOP/COEP headers to unlock
+high-resolution timers in Chromium.
+
 ## Structure
 
 ```
