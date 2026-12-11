@@ -49,6 +49,17 @@ body {
   margin-top: 1.5rem;
   padding: 0;
 }
+/* Below 360px the uPlot minimum width (280px in chartSizes()) would otherwise
+   be clipped by the page padding chain. Give the plot card the full shell
+   width on this page only. */
+@media (max-width: 360px) {
+  .shell {
+    padding-inline: 10px;
+  }
+  .container {
+    width: 100%;
+  }
+}
 .topbar {
   background: var(--surface);
   border: 1px solid var(--border-strong);

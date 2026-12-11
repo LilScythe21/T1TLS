@@ -62,6 +62,7 @@ const ogImage = new URL(ogImagePath ?? "/og.png", site.url);
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <slot name="head" />
 
     <script is:inline>
       document.documentElement.classList.add("js");
