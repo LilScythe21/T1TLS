@@ -658,6 +658,9 @@ async function trySaveTextFileWithDialog(suggestedName, text) {
     return true;
   } catch (err) {
     if (err?.name === "AbortError") return true;
+    // A blocked or denied picker (permissions policy, expired activation) must
+    // not abort the export: fall through to the anchor-download fallback.
+    if (err?.name === "NotAllowedError" || err?.name === "SecurityError") return false;
     throw err;
   }
 }
