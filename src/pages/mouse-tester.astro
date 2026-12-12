@@ -292,7 +292,41 @@ import "../styles/mouse-tester.css";
       </footer>
     </div>
 
-    <script is:inline src="/mouse-tester/uPlot.iife.min.js"></script>
-    <script is:inline src="/mouse-tester/app.js"></script>
+    <script is:inline data-astro-rerun>
+      (function () {
+        if (window.__t1tlsMouseTester) {
+          if (
+            document.querySelector("#plot") &&
+            document.querySelectorAll("#plot canvas").length === 0
+          ) {
+            location.reload();
+          }
+          return;
+        }
+        window.__t1tlsMouseTester = (async function () {
+          var load = function (src) {
+            return new Promise(function (resolve, reject) {
+              var s = document.createElement("script");
+              s.src = src;
+              s.onload = resolve;
+              s.onerror = reject;
+              document.head.appendChild(s);
+            });
+          };
+          if (typeof window.uPlot !== "function") {
+            try {
+              await load("/mouse-tester/uPlot.iife.min.js");
+            } catch (err) {
+              console.error("Mouse Tester: uPlot chart library failed to load.", err);
+            }
+          }
+          try {
+            await load("/mouse-tester/app.js");
+          } catch (err) {
+            console.error("Mouse Tester: application script failed to load.", err);
+          }
+        })();
+      })();
+    </script>
   </div>
 </Base>

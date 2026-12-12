@@ -69,12 +69,28 @@ The two screenshots supplied with the task turned out to be transparent logo ima
 - **How it was verified:** with the picker stubbed to reject `NotAllowedError`, export now produces a valid download (previously: nothing); full CSV round-trip passes (300 events exported → re-imported → stats byte-identical).
 - **Files:** `public/mouse-tester/app.js`.
 
+### Issue 4 — "uPlot failed to load." on client-side navigation (CRITICAL — FIXED)
+
+- **What was wrong:** navigating to the page through the site header (Astro ClientRouter view transition) very often rendered "uPlot failed to load." with an empty plot; a direct load of `/mouse-tester/` always worked.
+- **Why it happened:** the page loaded `uPlot.iife.min.js` and `app.js` as two parser-ordered `<script src>` tags, which is safe on direct loads. But Astro's ClientRouter re-creates external scripts with `document.createElement("script")` during a view-transition swap, and dynamically inserted scripts are `async` by default — so execution order became a download race (`astro/dist/transitions/router.js`, `runScripts()`). When `app.js` (80 kB) won against `uPlot.iife.min.js` (51 kB), its boot call rendered the error text, and nothing ever re-rendered (`layoutCharts()` early-returns while `topChart`/`botChart` are unset). Measured reproduction: 4 of 5 clean client-side navigations failed; the error persisted until reload.
+- **How it was corrected:** the page now loads both files through one small ordered loader (uPlot first, then `app.js`, sequentially awaited, idempotent). The loader also detects a discarded `transition:persist` subtree (navigate away → back inserts a fresh empty DOM that a one-shot classic script can never re-bind to without re-declaration errors) and performs a full reload in that case, restoring upstream's plain multi-page semantics. The vendored `app.js` was **not** modified for this.
+- **How it was verified:** 10/10 client-side navigation scenarios pass post-fix (normal, +80 ms and +600 ms artificially delayed uPlot, CPU throttled ×1 and ×4), including the revisit path (direct load → home → back: canvases restored, listeners alive); 12/12 functional, 13/13 final, 4,909-event recording exact, responsive geometry unchanged; no console errors, no failed requests.
+- **Files:** `src/pages/mouse-tester.astro`.
+
+### Issue 5 — Dead page after navigate away → revisit (HIGH — FIXED, with Issue 4)
+
+- **What was wrong:** mouse-tester → home → mouse-tester left an empty, non-interactive page (no canvases, no listeners).
+- **Why it happened:** `transition:persist` only keeps the subtree while both pages contain it; Astro discards it when navigating home, and Astro's script dedup (`scriptsAlreadyRan`) prevents `app.js` from ever re-running. Re-execution is impossible anyway because top-level `const` re-declaration throws `SyntaxError` in a shared realm. This pre-dated Issue 4's fix (the same dedup applied to the original `<script src>` tags) but was masked by earlier test setup.
+- **How it was corrected / verified:** covered by the Issue 4 loader's stale-DOM detection (full reload on revisit); verified by the revisit scenario in Issue 4's checks.
+- **Files:** `src/pages/mouse-tester.astro`.
+
 ## 9. Changes implemented
 
 1. `src/pages/mouse-tester.astro` — added the missing `uPlot.min.css` link (head slot).
 2. `src/layouts/Base.astro` — added `<slot name="head" />` (no behaviour change for other pages; no other page uses the slot).
 3. `src/styles/mouse-tester.css` — 11-line ≤360 px media query (Issue 2).
 4. `public/mouse-tester/app.js` — 3-line export-fallback guard (Issue 3).
+5. `src/pages/mouse-tester.astro` — ordered, idempotent script loader + stale-DOM revisit reload (Issues 4 & 5); removes the two bare `<script src>` tags.
 
 No other files changed. No dependencies added or removed. No vendored file reformatted (`.prettierignore` already excludes `public/mouse-tester/`).
 
