@@ -282,7 +282,7 @@ const { brand } = site;
 
     function revealMode(path: string): "home" | "stagger" | "smooth" | "fade" {
       if (path === "/" || path === "") return "home";
-      if (path.startsWith("/portfolio") || path.startsWith("/projects")) return "stagger";
+      if (path.startsWith("/portfolio")) return "stagger";
       if (path.startsWith("/setup")) return "smooth";
       return "fade";
     }

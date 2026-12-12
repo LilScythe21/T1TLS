@@ -43,15 +43,6 @@ export interface Highlight {
   year?: string;
 }
 
-export interface Project {
-  title: string;
-  summary: string;
-  tags: string[];
-  url?: string;
-  year?: string;
-  status?: string;
-}
-
 export interface SetupSpec {
   label: string;
   value: string;

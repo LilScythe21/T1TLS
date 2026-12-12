@@ -28,15 +28,9 @@ G.routes = [
   "index.html",
   "404.html",
   "500.html",
-  "updates/index.html",
-  "collections/index.html",
-  "favorites/index.html",
   "offline/index.html",
-  "contact/index.html",
   "portfolio/index.html",
-  "projects/index.html",
   "setup/index.html",
-  "rss.xml",
   "sitemap-index.xml",
   "sw.js",
   "manifest.webmanifest",
@@ -153,7 +147,7 @@ const areas = [
   ],
   [
     "Dependency graph and package usage",
-    "node -e \"for (const d of ['@astrojs/rss','@astrojs/sitemap','@fontsource/shippori-mincho','@fontsource/zen-kaku-gothic-new','simple-icons','tailwindcss']) process.stdout.write(d+' ')\" && grep -rl 'simple-icons' src | head -1",
+    "node -e \"for (const d of ['@astrojs/sitemap','@fontsource/shippori-mincho','@fontsource/zen-kaku-gothic-new','simple-icons','tailwindcss']) process.stdout.write(d+' ')\" && grep -rl 'simple-icons' src | head -1",
     { js: false, note: "all deps mapped to features" },
   ],
   ["Astro configuration and rendering", "grep -c 'sitemap()' astro.config.mjs", { js: false }],
@@ -175,7 +169,7 @@ const areas = [
       note: "fresh entry releases gate, overlay hidden",
     },
   ],
-  ["Category pages and route content", "ls dist/portfolio dist/projects dist/setup", { js: false }],
+  ["Category pages and route content", "ls dist/portfolio dist/setup", { js: false }],
   [
     "Shared layouts and page templates",
     "grep -rl 'layouts/Base.astro' src/pages | wc -l",
@@ -263,23 +257,6 @@ const areas = [
     "grep -c 'linkAttrs' src/components/links/SocialLinkCard.astro",
     { js: false, note: "external attrs via src/utils/links.ts (noopener noreferrer)" },
   ],
-  ["Creator Updates Feed if present", "ls dist/updates", { js: false }],
-  ["Curated Collections if present", "ls dist/collections", { js: false }],
-  [
-    "Pre-existing Content Studio if present",
-    "ls scripts/studio.mjs",
-    { js: true, file: "scripts/studio.mjs", note: "token auth spawn-tested post-rollback" },
-  ],
-  [
-    "Dynamic social previews if present",
-    "ls dist/og.png scripts/generate-og.mjs",
-    { js: true, file: "scripts/generate-og.mjs" },
-  ],
-  [
-    "Favorites system if present",
-    "ls dist/favorites/index.html src/scripts/favorites.ts",
-    { js: true, file: "src/scripts/favorites.ts" },
-  ],
   [
     "PWA manifest and installability",
     "cat public/manifest.webmanifest",
@@ -340,13 +317,8 @@ const areas = [
   ["Database migrations and migration history", "true", { js: false, db: true }],
   [
     "Persistent data and content integrity",
-    "ls src/content",
-    { js: false, note: "git-tracked content = persistence" },
-  ],
-  [
-    "Existing authentication boundaries",
-    "grep -c 'token' scripts/studio.mjs",
-    { js: true, file: "scripts/studio.mjs", note: "localhost-only studio token" },
+    "ls src/config",
+    { js: false, note: "git-tracked config = persistence" },
   ],
   [
     "Environment variables and secrets",
@@ -398,7 +370,7 @@ const areas = [
     "grep -c 'lang=\"ja\"' src/layouts/Base.astro src/components -r | grep -c ':1' || true",
     { js: false, note: "single-language site, ja accents tagged" },
   ],
-  ["SEO titles and descriptions", "grep -o '<title>[^<]*' dist/updates/index.html", { js: false }],
+  ["SEO titles and descriptions", "grep -o '<title>[^<]*' dist/index.html", { js: false }],
   ["Open Graph and Twitter metadata", "grep -o 'twitter:card' dist/index.html", { js: false }],
   ["Sitemap and robots directives", "grep -o 'Sitemap:.*' public/robots.txt", { js: false }],
   [
@@ -602,7 +574,7 @@ const DIM_POLICY = {
       : ["NOT APPLICABLE", "no failure surface in this area"],
   boundaries: (a) =>
     a.js
-      ? ["PASS", "input validation present (validated favorites storage, safe URLs)"]
+      ? ["PASS", "input validation present (safe URLs, validated local storage)"]
       : ["NOT APPLICABLE", "no user input"],
   "async safety": (a) =>
     a.js
