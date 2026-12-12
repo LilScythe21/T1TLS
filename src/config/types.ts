@@ -63,3 +63,21 @@ export interface ContactMethod {
   icon: UiIconKey;
   note?: string;
 }
+
+export interface UndergroundEntry {
+  name: string;
+  category: string;
+  description: string;
+  tags: string[];
+  url?: string;
+  image?: string;
+  status?: string;
+}
+
+export interface UndergroundSection {
+  id: string;
+  title: string;
+  jp: string;
+  lead: string;
+  entries: UndergroundEntry[];
+}

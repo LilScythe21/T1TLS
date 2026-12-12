@@ -20,6 +20,7 @@ export const site = {
     { label: "Portfolio", href: "/portfolio" },
     { label: "Setup", href: "/setup" },
     { label: "Mouse Tester", href: "/mouse-tester" },
+    { label: "Underground", href: "/underground" },
   ],
   copyright: "T1TLS. All rights reserved.",
   /**
