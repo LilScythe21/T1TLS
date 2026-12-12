@@ -1,0 +1,66 @@
+---
+import type { UndergroundEntry } from "@config";
+import UiIcon from "@components/icons/UiIcon.astro";
+import { linkAttrs } from "@utils/links";
+
+interface Props {
+  entry: UndergroundEntry;
+}
+
+const { entry } = Astro.props;
+const attrs = entry.url ? linkAttrs(entry.url) : {};
+
+const Tag = entry.url ? "a" : "article";
+---
+
+<Tag
+  href={entry.url}
+  class="card card-hover group flex h-full flex-col overflow-hidden"
+  data-reveal
+  {...attrs}
+>
+  <div
+    class="relative flex h-28 items-center justify-center overflow-hidden border-b border-line-soft bg-gradient-to-br from-raised via-surface to-coal"
+    aria-hidden="true"
+  >
+    <span
+      class="font-display absolute -right-3 -bottom-6 text-7xl leading-none font-semibold text-line/40 transition-colors duration-500 select-none group-hover:text-vermillion/15"
+    >
+      {entry.category.slice(0, 1)}
+    </span>
+    <span class="vertical-jp text-xs text-faint/70">{entry.category}</span>
+    {
+      entry.status && (
+        <span class="absolute top-3 left-3 rounded-pill border border-line-soft bg-ink/70 px-2.5 py-0.5 text-[11px] text-faint">
+          {entry.status}
+        </span>
+      )
+    }
+  </div>
+
+  <div class="flex flex-1 flex-col p-5">
+    <h3 class="font-display text-lg leading-snug font-semibold text-paper">
+      {entry.name}
+    </h3>
+    <p class="mt-2 flex-1 text-sm leading-relaxed text-mist">
+      {entry.description}
+    </p>
+    <div class="mt-4 flex flex-wrap items-center gap-2">
+      {
+        entry.tags.map((tag) => (
+          <span class="rounded-pill border border-line-soft px-2.5 py-0.5 text-[11px] text-faint">
+            {tag}
+          </span>
+        ))
+      }
+      {
+        entry.url && (
+          <UiIcon
+            name="arrow-up-right"
+            class="ml-auto h-4 w-4 text-faint transition-colors group-hover:text-vermillion"
+          />
+        )
+      }
+    </div>
+  </div>
+</Tag>
