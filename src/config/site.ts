@@ -6,7 +6,7 @@ export const site = {
   title: "T1TLS — Gaming Portfolio & Links",
   titleTemplate: "%s — T1TLS",
   description:
-    "Official link hub and gaming portfolio of T1TLS — live streams, videos, competitive play, projects and setup, all in one place.",
+    "Official link hub and gaming portfolio of T1TLS — live streams, videos, competitive play and setup, all in one place.",
   locale: "en",
   /** Signature brand sequence shown by the page transitions. */
   brand: {
@@ -19,12 +19,7 @@ export const site = {
     { label: "Home", href: "/" },
     { label: "Portfolio", href: "/portfolio" },
     { label: "Setup", href: "/setup" },
-    { label: "Projects", href: "/projects" },
-    { label: "Updates", href: "/updates" },
-    { label: "Collections", href: "/collections" },
-    { label: "Favorites", href: "/favorites" },
     { label: "Mouse Tester", href: "/mouse-tester" },
-    { label: "Contact", href: "/contact" },
   ],
   copyright: "T1TLS. All rights reserved.",
   /**
@@ -37,7 +32,6 @@ export const site = {
     setup: true,
     about: true,
     community: false,
-    contact: false,
   },
 } as const;
 

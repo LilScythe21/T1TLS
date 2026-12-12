@@ -29,10 +29,10 @@ export const profile = {
     primary: { label: "Watch the stream", href: "https://www.twitch.tv/t1tls" },
     secondary: { label: "All links", href: "#links" },
   },
-  /** Short bio paragraphs used in the About section and the /contact page. */
+  /** Short bio paragraphs used in the About section. */
   about: [
     "T1TLS is the competitive handle of a Tunisian FPS player and streamer, based in Tunisia. What started as ranked queue clips turned into a nightly stream, a growing community, and a spot in the starting roster of an amateur team.",
-    "Expect ranked pushes, VOD reviews, aim routines and the honest chaos of a variety stream after midnight. This hub collects everything worth clicking — streams, videos, socials, gear and projects.",
+    "Expect ranked pushes, VOD reviews, aim routines and the honest chaos of a variety stream after midnight. This hub collects everything worth clicking — streams, videos, socials and gear.",
     "If the Japanese-inspired look feels personal, that is because it is: Japan is my favourite country to visit and home to the tech places I love most. The site's whole identity is a nod to that.",
   ],
   /** Placeholder values — replace with real details. */
